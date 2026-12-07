@@ -1,0 +1,837 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MahallaHub — To'liq Ishlaydigan Platforma</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        /* Xabarnoma (Toast) animatsiyasi */
+        @keyframes slideIn {
+            from { transform: translateY(100%); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+        .toast-enter { animation: slideIn 0.3s ease-out forwards; }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 font-sans antialiased">
+
+    <!-- ================= 1. KIRISH VA RO'YXATDAN O'TISH PANELI ================= -->
+    <div id="auth-screen" class="min-h-screen flex items-center justify-center p-4 bg-gradient-to-br from-emerald-600 via-teal-600 to-cyan-700">
+        <div class="bg-white w-full max-w-md rounded-2xl shadow-2xl p-6 sm:p-8">
+            <div class="text-center mb-6">
+                <div class="w-16 h-16 bg-emerald-100 text-emerald-600 rounded-2xl flex items-center justify-center mx-auto mb-3 text-3xl shadow-inner">
+                    <i class="fa-solid fa-people-roof"></i>
+                </div>
+                <h1 class="text-2xl font-extrabold text-slate-900 tracking-tight">MahallaHub</h1>
+                <p class="text-sm text-slate-500 mt-1">Yoshlar uchun sport, ilm va kitob maydoni</p>
+            </div>
+
+            <!-- Kirish / Ro'yxatdan o'tish tablari -->
+            <div class="flex bg-slate-100 p-1 rounded-xl mb-6">
+                <button id="toggle-login" onclick="toggleAuthMode('login')" class="flex-1 py-2 text-sm font-semibold rounded-lg bg-white text-emerald-600 shadow-sm transition">
+                    Kirish
+                </button>
+                <button id="toggle-register" onclick="toggleAuthMode('register')" class="flex-1 py-2 text-sm font-medium rounded-lg text-slate-500 transition">
+                    Ro'yxatdan o'tish
+                </button>
+            </div>
+
+            <form onsubmit="handleAuth(event)" class="space-y-4">
+                <div>
+                    <label class="block text-xs font-bold uppercase text-slate-600 mb-1">Ism va familiyangiz</label>
+                    <input type="text" id="auth-name" required placeholder="Masalan: Sardor Alimov" class="w-full px-3.5 py-2.5 border border-slate-200 rounded-xl text-sm bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                </div>
+
+                <div id="register-fields" class="hidden space-y-4">
+                    <div>
+                        <label class="block text-xs font-bold uppercase text-slate-600 mb-1">Mahallangizni tanlang</label>
+                        <select id="auth-mahalla" class="w-full px-3.5 py-2.5 border border-slate-200 rounded-xl text-sm bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                            <option value="Navbahor MFY">Navbahor MFY</option>
+                            <option value="Yangiobod MFY">Yangiobod MFY</option>
+                            <option value="Mustaqillik MFY">Mustaqillik MFY</option>
+                            <option value="Bobur MFY">Bobur MFY</option>
+                            <option value="Do'stlik MFY">Do'stlik MFY</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-bold uppercase text-slate-600 mb-1">Telefon raqam</label>
+                    <input type="tel" id="auth-phone" required placeholder="+998 90 123 45 67" class="w-full px-3.5 py-2.5 border border-slate-200 rounded-xl text-sm bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                </div>
+
+                <div>
+                    <label class="block text-xs font-bold uppercase text-slate-600 mb-1">Parol</label>
+                    <input type="password" id="auth-pass" required placeholder="••••••••" class="w-full px-3.5 py-2.5 border border-slate-200 rounded-xl text-sm bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                </div>
+
+                <button type="submit" id="auth-submit-btn" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-semibold py-3 rounded-xl text-sm transition shadow-lg shadow-emerald-200">
+                    Tizimga kirish
+                </button>
+            </form>
+
+            <div class="mt-5 pt-4 border-t border-slate-100 text-center">
+                <button onclick="demoLogin()" class="text-xs text-emerald-600 hover:text-emerald-700 font-semibold flex items-center justify-center gap-1 mx-auto">
+                    <i class="fa-solid fa-bolt"></i> Parolsiz tez kirish (Sinov rejimi)
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ================= 2. ASOSIY VEB-ILOVA PANELI ================= -->
+    <div id="app-screen" class="hidden min-h-screen flex flex-col">
+        
+        <!-- Header -->
+        <header class="bg-emerald-600 text-white shadow-md">
+            <div class="max-w-5xl mx-auto px-4 py-3.5 flex justify-between items-center">
+                <div class="flex items-center space-x-3">
+                    <div class="bg-white/20 p-2 rounded-xl">
+                        <i class="fa-solid fa-people-roof text-xl"></i>
+                    </div>
+                    <div>
+                        <h1 class="text-lg font-bold leading-tight">MahallaHub</h1>
+                        <p id="user-mahalla-display" class="text-xs text-emerald-100 flex items-center gap-1">
+                            <i class="fa-solid fa-location-dot text-[10px]"></i> Navbahor MFY
+                        </p>
+                    </div>
+                </div>
+
+                <div class="flex items-center space-x-3 sm:space-x-4">
+                    <div class="bg-emerald-700/80 px-3 py-1.5 rounded-xl flex items-center gap-2 border border-emerald-500/30">
+                        <i class="fa-solid fa-star text-amber-300 text-xs"></i>
+                        <span id="user-points-display" class="text-xs font-bold">0 ball</span>
+                    </div>
+                    <div class="text-right hidden sm:block">
+                        <p id="user-name-display" class="text-sm font-semibold">Foydalanuvchi</p>
+                        <p class="text-[11px] text-emerald-200">Faol a'zo</p>
+                    </div>
+                    <button onclick="logout()" title="Chiqish" class="bg-white/10 hover:bg-white/20 px-3 py-2 rounded-xl text-xs font-medium transition flex items-center gap-1.5">
+                        <i class="fa-solid fa-right-from-bracket"></i> <span class="hidden sm:inline">Chiqish</span>
+                    </button>
+                </div>
+            </div>
+        </header>
+
+        <!-- Navigation Tabs -->
+        <nav class="bg-white shadow-sm border-b sticky top-0 z-20">
+            <div class="max-w-5xl mx-auto flex overflow-x-auto">
+                <button onclick="switchTab('sports')" id="btn-sports" class="tab-btn flex-1 py-3.5 px-4 text-center text-sm font-semibold text-emerald-600 border-b-2 border-emerald-600 whitespace-nowrap transition">
+                    <i class="fa-solid fa-futbol mr-1.5"></i> Sport maydonlari
+                </button>
+                <button onclick="switchTab('circles')" id="btn-circles" class="tab-btn flex-1 py-3.5 px-4 text-center text-sm font-medium text-slate-500 hover:text-slate-700 whitespace-nowrap transition">
+                    <i class="fa-solid fa-chalkboard-user mr-1.5"></i> To'garaklar
+                </button>
+                <button onclick="switchTab('library')" id="btn-library" class="tab-btn flex-1 py-3.5 px-4 text-center text-sm font-medium text-slate-500 hover:text-slate-700 whitespace-nowrap transition">
+                    <i class="fa-solid fa-book-open mr-1.5"></i> Kutubxona
+                </button>
+                <button onclick="switchTab('rating')" id="btn-rating" class="tab-btn flex-1 py-3.5 px-4 text-center text-sm font-medium text-slate-500 hover:text-slate-700 whitespace-nowrap transition">
+                    <i class="fa-solid fa-trophy mr-1.5"></i> Reyting
+                </button>
+            </div>
+        </nav>
+
+        <!-- Main Content -->
+        <main class="max-w-5xl w-full mx-auto p-4 sm:p-6 flex-1 space-y-6">
+
+            <!-- ==================== TAB 1: SPORT MAYDONLARI ==================== -->
+            <section id="tab-sports" class="tab-content grid md:grid-cols-12 gap-6">
+                <!-- Band qilish formasi -->
+                <div class="md:col-span-5 bg-white p-5 rounded-2xl shadow-sm border border-slate-200/80 h-fit">
+                    <div class="flex items-center gap-2 mb-2">
+                        <span class="w-8 h-8 rounded-lg bg-emerald-100 text-emerald-600 flex items-center justify-center">
+                            <i class="fa-solid fa-calendar-check"></i>
+                        </span>
+                        <h2 class="text-base font-bold text-slate-900">Maydon band qilish</h2>
+                    </div>
+                    <p class="text-xs text-slate-500 mb-4">Maktab va mahalla sport maydonlarini darsdan so'ng bepul band qiling (+25 ballgacha).</p>
+                    
+                    <form onsubmit="bookSport(event)" class="space-y-3.5">
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-700 mb-1">Sport maydoni</label>
+                            <select id="sport-place" class="w-full p-2.5 border border-slate-200 rounded-xl text-sm bg-slate-50 focus:bg-white focus:outline-none focus:border-emerald-500">
+                                <option value="14-maktab Mini-futbol maydoni">14-maktab Mini-futbol maydoni</option>
+                                <option value="Yopiq Basketbol va Voleybol zali">Yopiq Basketbol va Voleybol zali</option>
+                                <option value="Mahalla Stol tennisi xonasi">Mahalla Stol tennisi xonasi</option>
+                                <option value="Workout (Turnik) maydonchasi">Workout (Turnik) maydonchasi</option>
+                            </select>
+                        </div>
+                        <div class="grid grid-cols-2 gap-3">
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-700 mb-1">Sana</label>
+                                <input type="date" id="sport-date" required class="w-full p-2.5 border border-slate-200 rounded-xl text-sm bg-slate-50 focus:bg-white focus:outline-none focus:border-emerald-500">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-700 mb-1">Vaqt oralig'i</label>
+                                <select id="sport-time" class="w-full p-2.5 border border-slate-200 rounded-xl text-sm bg-slate-50 focus:bg-white focus:outline-none focus:border-emerald-500">
+                                    <option value="15:00 - 16:30">15:00 - 16:30</option>
+                                    <option value="16:30 - 18:00">16:30 - 18:00</option>
+                                    <option value="18:00 - 19:30">18:00 - 19:30</option>
+                                    <option value="19:30 - 21:00">19:30 - 21:00</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-700 mb-1">Jamoa nomi yoki ishtirokchilar soni</label>
+                            <input type="text" id="sport-team" required placeholder="Masalan: Lochinlar (10 kishi)" class="w-full p-2.5 border border-slate-200 rounded-xl text-sm bg-slate-50 focus:bg-white focus:outline-none focus:border-emerald-500">
+                        </div>
+                        <button type="submit" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-semibold py-2.5 rounded-xl text-sm transition shadow-sm">
+                            Band qilishni tasdiqlash
+                        </button>
+                    </form>
+                </div>
+
+                <!-- Bandlovlar ro'yxati -->
+                <div class="md:col-span-7 bg-white p-5 rounded-2xl shadow-sm border border-slate-200/80">
+                    <div class="flex justify-between items-center mb-4">
+                        <h3 class="font-bold text-slate-900 text-base">Band qilingan vaqtlar jadvali</h3>
+                        <span id="booking-count" class="text-xs bg-slate-100 text-slate-600 px-2.5 py-1 rounded-full font-medium">2 ta faol</span>
+                    </div>
+                    <div id="booking-list" class="space-y-3">
+                        <!-- JS orqali to'ldiriladi -->
+                    </div>
+                </div>
+            </section>
+
+            <!-- ==================== TAB 2: TO'GARAKLAR ==================== -->
+            <section id="tab-circles" class="tab-content hidden space-y-5">
+                <div class="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-3 bg-white p-4 rounded-2xl border border-slate-200/80 shadow-sm">
+                    <div>
+                        <h2 class="text-base font-bold text-slate-900">Tengdosh-tengdoshga bepul to'garaklar</h2>
+                        <p class="text-xs text-slate-500">O'z bilimingizni ulashing (+25 ballgacha) yoki mavjud to'garaklarga yoziling (+15 ball).</p>
+                    </div>
+                    <button onclick="openModal('circle-modal')" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs px-4 py-2.5 rounded-xl font-semibold transition flex items-center justify-center gap-1.5 shadow-sm">
+                        <i class="fa-solid fa-plus"></i> Yangi to'garak ochish
+                    </button>
+                </div>
+
+                <div id="circles-grid" class="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                    <!-- JS orqali to'ldiriladi -->
+                </div>
+            </section>
+
+            <!-- ==================== TAB 3: KUTUBXONA (BOOKCROSSING) ==================== -->
+            <section id="tab-library" class="tab-content hidden space-y-5">
+                <div class="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-3 bg-white p-4 rounded-2xl border border-slate-200/80 shadow-sm">
+                    <div>
+                        <h2 class="text-base font-bold text-slate-900">Mahalla Bookcrossing Kutubxonasi</h2>
+                        <p class="text-xs text-slate-500">Kitob olish va qaytarishni bir martalik PIN-kod bilan tasdiqlang. Kitob qo'shish (+25 ball).</p>
+                    </div>
+                    <button onclick="openModal('book-modal')" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs px-4 py-2.5 rounded-xl font-semibold transition flex items-center justify-center gap-1.5 shadow-sm">
+                        <i class="fa-solid fa-book-medical"></i> Kitob qo'shish
+                    </button>
+                </div>
+
+                <div id="books-grid" class="grid sm:grid-cols-2 gap-4">
+                    <!-- JS orqali to'ldiriladi -->
+                </div>
+            </section>
+
+            <!-- ==================== TAB 4: REYTING ==================== -->
+            <section id="tab-rating" class="tab-content hidden max-w-2xl mx-auto space-y-4">
+                <div class="bg-gradient-to-r from-amber-500 to-orange-500 text-white p-5 rounded-2xl shadow-md flex items-center justify-between">
+                    <div>
+                        <span class="text-xs uppercase font-bold tracking-wider bg-white/20 px-2.5 py-0.5 rounded-full">Oylik musobaqa</span>
+                        <h2 class="text-xl font-bold mt-2">Mahallaning eng faol yoshlari</h2>
+                        <p class="text-xs text-amber-100 mt-1">Top 3 ishtirokchiga mahalla jamg'armasidan kitoblar to'plami va sport anjomlari topshiriladi!</p>
+                    </div>
+                    <i class="fa-solid fa-award text-5xl text-white/30 hidden sm:block"></i>
+                </div>
+
+                <div class="bg-white rounded-2xl shadow-sm border border-slate-200/80 overflow-hidden">
+                    <div id="rating-list" class="divide-y divide-slate-100">
+                        <!-- JS orqali to'ldiriladi -->
+                    </div>
+                </div>
+            </section>
+
+        </main>
+    </div>
+
+    <!-- ================= MODALLAR (YANGI TO'GARAK VA KITOB QO'SHISH) ================= -->
+    
+    <!-- Yangi To'garak Modal -->
+    <div id="circle-modal" class="fixed inset-0 bg-slate-900/50 backdrop-blur-xs hidden items-center justify-center p-4 z-50">
+        <div class="bg-white w-full max-w-md rounded-2xl p-6 shadow-xl">
+            <div class="flex justify-between items-center mb-4">
+                <h3 class="font-bold text-lg text-slate-900">Yangi to'garak ochish</h3>
+                <button onclick="closeModal('circle-modal')" class="text-slate-400 hover:text-slate-600"><i class="fa-solid fa-xmark text-lg"></i></button>
+            </div>
+            <form onsubmit="addCircle(event)" class="space-y-3.5">
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">Yo'nalish</label>
+                    <select id="circle-cat" class="w-full p-2.5 border rounded-xl text-sm bg-slate-50">
+                        <option value="IT & Dasturlash">IT & Dasturlash</option>
+                        <option value="Xorijiy tillar">Xorijiy tillar</option>
+                        <option value="Sport & Shaxmat">Sport & Shaxmat</option>
+                        <option value="San'at & Hunarmandchilik">San'at & Hunarmandchilik</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">To'garak nomi</label>
+                    <input type="text" id="circle-title" required placeholder="Masalan: Ingliz tili Speaking Club" class="w-full p-2.5 border rounded-xl text-sm bg-slate-50">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">O'tkazilish vaqti va joyi</label>
+                    <input type="text" id="circle-schedule" required placeholder="Masalan: Chorshanba, 16:00 (Maktab kutubxonasi)" class="w-full p-2.5 border rounded-xl text-sm bg-slate-50">
+                </div>
+                <button type="submit" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-semibold py-2.5 rounded-xl text-sm">
+                    E'lon qilish (+25 ball)
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Yangi Kitob Modal -->
+    <div id="book-modal" class="fixed inset-0 bg-slate-900/50 backdrop-blur-xs hidden items-center justify-center p-4 z-50">
+        <div class="bg-white w-full max-w-md rounded-2xl p-6 shadow-xl">
+            <div class="flex justify-between items-center mb-4">
+                <h3 class="font-bold text-lg text-slate-900">Kutubxonaga kitob qo'shish</h3>
+                <button onclick="closeModal('book-modal')" class="text-slate-400 hover:text-slate-600"><i class="fa-solid fa-xmark text-lg"></i></button>
+            </div>
+            <form onsubmit="addBook(event)" class="space-y-3.5">
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">Kitob nomi</label>
+                    <input type="text" id="book-title" required placeholder="Masalan: O'tkan kunlar" class="w-full p-2.5 border rounded-xl text-sm bg-slate-50">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">Muallifi</label>
+                    <input type="text" id="book-author" required placeholder="Masalan: Abdulla Qodiriy" class="w-full p-2.5 border rounded-xl text-sm bg-slate-50">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">Manzil / Aloqa</label>
+                    <input type="text" id="book-address" required placeholder="Masalan: Bog' ko'cha, 15-uy" class="w-full p-2.5 border rounded-xl text-sm bg-slate-50">
+                </div>
+                <button type="submit" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-semibold py-2.5 rounded-xl text-sm">
+                    Kitobni joylash (+25 ball)
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Kitobni topshirish/qaytarishni PIN bilan tasdiqlash -->
+    <div id="book-handoff-modal" class="fixed inset-0 bg-slate-900/50 backdrop-blur-xs hidden items-center justify-center p-4 z-50">
+        <div class="bg-white w-full max-w-md rounded-2xl p-6 shadow-xl">
+            <div class="flex justify-between items-center mb-4">
+                <h3 id="book-handoff-title" class="font-bold text-lg text-slate-900">Kitob almashish</h3>
+                <button type="button" onclick="closeModal('book-handoff-modal')" class="text-slate-400 hover:text-slate-600" aria-label="Yopish">
+                    <i class="fa-solid fa-xmark text-lg"></i>
+                </button>
+            </div>
+            <p id="book-handoff-help" class="text-sm text-slate-600 mb-4"></p>
+            <div class="flex items-center justify-center gap-3 p-4 rounded-xl bg-emerald-50 border border-emerald-100 mb-4">
+                <span id="book-handoff-code" class="text-3xl font-extrabold tracking-[0.3em] text-emerald-700"></span>
+                <button type="button" onclick="copyBookHandoffPin()" class="px-3 py-2 rounded-lg bg-white border border-emerald-200 text-emerald-700 text-xs font-semibold hover:bg-emerald-100 transition">
+                    PIN nusxalash
+                </button>
+            </div>
+            <form onsubmit="confirmBookHandoff(event)" class="space-y-3">
+                <label id="book-handoff-label" for="book-handoff-input" class="block text-xs font-semibold text-slate-700">Tasdiqlovchi PIN-kodni kiriting</label>
+                <input id="book-handoff-input" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" pattern="[0-9]{6}" required placeholder="6 xonali PIN" class="w-full p-2.5 border border-slate-200 rounded-xl text-sm text-center tracking-[0.3em] bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                <div class="flex gap-2 pt-1">
+                    <button type="button" onclick="closeModal('book-handoff-modal')" class="flex-1 py-2.5 rounded-xl border border-slate-200 text-sm font-semibold text-slate-600 hover:bg-slate-50">Keyinroq</button>
+                    <button id="book-handoff-confirm" type="submit" class="flex-1 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-bold">Tasdiqlash</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Toast Xabarnoma Konteyneri -->
+    <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2"></div>
+
+    <!-- ================= JAVASCRIPT LOGIKASI ================= -->
+    <script>
+        // Boshlang'ich ma'lumotlar (Agar brauzer xotirasida bo'lmasa yuklanadi)
+        const defaultData = {
+            user: null,
+            bookings: [
+                { id: 1, place: "14-maktab Mini-futbol maydoni", date: "2026-12-08", time: "16:30 - 18:00", team: "Yoshlar FC (12 kishi)", owner: "Sardor Rahimov" },
+                { id: 2, place: "Mahalla Stol tennisi xonasi", date: "2026-12-08", time: "15:00 - 16:30", team: "2 kishi", owner: "Madina Karimova" }
+            ],
+            circles: [
+                { id: 1, category: "IT & Dasturlash", title: "Web dasturlash asoslari (HTML/CSS)", mentor: "Alisher Toshmatov", schedule: "Dushanba, 16:00 (Kompyuter xonasi)", members: 14, joined: false },
+                { id: 2, category: "Sport & Shaxmat", title: "Yosh shaxmatchilar klubi", mentor: "Jasur Omonov", schedule: "Seshanba, 15:30 (Mahalla markazi)", members: 9, joined: false },
+                { id: 3, category: "Xorijiy tillar", title: "Ingliz tili: Speaking Club", mentor: "Nilufar Sobirova", schedule: "Juma, 16:00 (Maktab kutubxonasi)", members: 18, joined: false }
+            ],
+            books: [
+                { id: 1, title: "Atomic Habits (Odatlar)", author: "Jeyms Klir", owner: "Dilshod (3-uy)", status: "available", borrower: null },
+                { id: 2, title: "Sariq devni minib", author: "Xudoyberdi To'xtaboyev", owner: "Malika (12-uy)", status: "available", borrower: null },
+                { id: 3, title: "Alkimyogar", author: "Paulo Koelo", owner: "Sardor (7-uy)", status: "borrowed", borrower: "Azizbek Qodirov" }
+            ],
+            leaderboard: [
+                { name: "Sardor Rahimov", desc: "12 ta tadbir va 2 ta to'garak", points: 340 },
+                { name: "Madina Karimova", desc: "8 ta kitob ulashgan", points: 280 },
+                { name: "Alisher Toshmatov", desc: "IT to'garak mentori", points: 210 }
+            ]
+        };
+
+        // Ma'lumotlarni localStorage dan olish
+        let appData = JSON.parse(localStorage.getItem('mahallaHubData')) || defaultData;
+        if (appData.user && appData.user.points === 100) {
+            appData.user.points = 0;
+            localStorage.setItem('mahallaHubData', JSON.stringify(appData));
+        }
+        if (appData.user && Array.isArray(appData.books)) {
+            let repairedPendingPickup = false;
+            appData.books.forEach(book => {
+                if (book.status === 'pickup_pending' && !book.borrower) {
+                    book.borrower = appData.user.name;
+                    repairedPendingPickup = true;
+                }
+            });
+            if (repairedPendingPickup) {
+                localStorage.setItem('mahallaHubData', JSON.stringify(appData));
+            }
+        }
+
+        function saveData() {
+            localStorage.setItem('mahallaHubData', JSON.stringify(appData));
+            renderAll();
+        }
+
+        // Sahifa yuklanganda foydalanuvchi kirganligini tekshirish
+        window.onload = function() {
+            // Bugungi sanani default qilib qo'yish
+            document.getElementById('sport-date').valueAsDate = new Date();
+
+            if (appData.user) {
+                showApp();
+            }
+            renderAll();
+        };
+
+        // --- AUTH LOGIKASI ---
+        let authMode = 'login';
+        function toggleAuthMode(mode) {
+            authMode = mode;
+            const loginBtn = document.getElementById('toggle-login');
+            const regBtn = document.getElementById('toggle-register');
+            const regFields = document.getElementById('register-fields');
+            const submitBtn = document.getElementById('auth-submit-btn');
+
+            if (mode === 'login') {
+                loginBtn.className = "flex-1 py-2 text-sm font-semibold rounded-lg bg-white text-emerald-600 shadow-sm transition";
+                regBtn.className = "flex-1 py-2 text-sm font-medium rounded-lg text-slate-500 transition";
+                regFields.classList.add('hidden');
+                submitBtn.textContent = "Tizimga kirish";
+            } else {
+                regBtn.className = "flex-1 py-2 text-sm font-semibold rounded-lg bg-white text-emerald-600 shadow-sm transition";
+                loginBtn.className = "flex-1 py-2 text-sm font-medium rounded-lg text-slate-500 transition";
+                regFields.classList.remove('hidden');
+                submitBtn.textContent = "Ro'yxatdan o'tish";
+            }
+        }
+
+        function handleAuth(e) {
+            e.preventDefault();
+            const name = document.getElementById('auth-name').value.trim();
+            const mahalla = document.getElementById('auth-mahalla').value;
+            loginUser(name, mahalla);
+        }
+
+        function demoLogin() {
+            loginUser("Azizbek Qodirov", "Navbahor MFY");
+        }
+
+        function loginUser(name, mahalla) {
+            appData.user = { name: name, mahalla: mahalla, points: 0 };
+            saveData();
+            showApp();
+            showToast(`Xush kelibsiz, ${name}!`);
+        }
+
+        function showApp() {
+            document.getElementById('auth-screen').classList.add('hidden');
+            document.getElementById('app-screen').classList.remove('hidden');
+            updateUserHeader();
+        }
+
+        function logout() {
+            appData.user = null;
+            saveData();
+            document.getElementById('app-screen').classList.add('hidden');
+            document.getElementById('auth-screen').classList.remove('hidden');
+        }
+
+        function updateUserHeader() {
+            if (!appData.user) return;
+            document.getElementById('user-name-display').textContent = appData.user.name;
+            document.getElementById('user-mahalla-display').innerHTML = `<i class="fa-solid fa-location-dot text-[10px]"></i> ${appData.user.mahalla}`;
+            document.getElementById('user-points-display').textContent = `${appData.user.points} ball`;
+        }
+
+        function addPoints(pts, reason) {
+            if (!appData.user) return;
+            const cappedPoints = Math.min(Math.max(0, Number(pts) || 0), 25);
+            appData.user.points += cappedPoints;
+            saveData();
+            updateUserHeader();
+            showToast(`${reason} (+${cappedPoints} ball)`);
+        }
+
+        // --- TABLAR ALMASHINUVI ---
+        function switchTab(tabId) {
+            document.querySelectorAll('.tab-content').forEach(el => el.classList.add('hidden'));
+            document.querySelectorAll('.tab-btn').forEach(el => {
+                el.classList.remove('text-emerald-600', 'border-b-2', 'border-emerald-600', 'font-semibold');
+                el.classList.add('text-slate-500', 'font-medium');
+            });
+            document.getElementById('tab-' + tabId).classList.remove('hidden');
+            const btn = document.getElementById('btn-' + tabId);
+            btn.classList.add('text-emerald-600', 'border-b-2', 'border-emerald-600', 'font-semibold');
+            btn.classList.remove('text-slate-500', 'font-medium');
+        }
+
+        // --- 1. SPORT MAYDONLARI FUNKSIYALARI ---
+        function bookSport(e) {
+            e.preventDefault();
+            const place = document.getElementById('sport-place').value;
+            const date = document.getElementById('sport-date').value;
+            const time = document.getElementById('sport-time').value;
+            const team = document.getElementById('sport-team').value;
+
+            // Bir xil vaqt va joy bandligini tekshirish
+            const exists = appData.bookings.some(b => b.place === place && b.date === date && b.time === time);
+            if (exists) {
+                showToast("Kechirasiz, bu maydon tanlangan vaqtda band!", "error");
+                return;
+            }
+
+            appData.bookings.unshift({
+                id: Date.now(),
+                place, date, time, team,
+                owner: appData.user.name
+            });
+
+            document.getElementById('sport-team').value = '';
+            addPoints(20, "Sport maydoni band qilindi!");
+        }
+
+        function cancelBooking(id) {
+            appData.bookings = appData.bookings.filter(b => b.id !== id);
+            saveData();
+            showToast("Bandlov bekor qilindi.");
+        }
+
+        // --- 2. TO'GARAKLAR FUNKSIYALARI ---
+        function toggleJoinCircle(id) {
+            const circle = appData.circles.find(c => c.id === id);
+            if (!circle) return;
+
+            if (circle.joined) {
+                circle.joined = false;
+                circle.members -= 1;
+                saveData();
+                showToast("To'garakdan chiqdingiz.");
+            } else {
+                circle.joined = true;
+                circle.members += 1;
+                addPoints(15, `"${circle.title}" to'garagiga qo'shildingiz!`);
+            }
+        }
+
+        function addCircle(e) {
+            e.preventDefault();
+            const category = document.getElementById('circle-cat').value;
+            const title = document.getElementById('circle-title').value;
+            const schedule = document.getElementById('circle-schedule').value;
+
+            appData.circles.unshift({
+                id: Date.now(),
+                category,
+                title,
+                mentor: appData.user.name,
+                schedule,
+                members: 1,
+                joined: true
+            });
+
+            e.target.reset();
+            closeModal('circle-modal');
+            addPoints(25, "Yangi to'garak ochildi!");
+        }
+
+        // --- 3. KUTUBXONA FUNKSIYALARI ---
+        function toggleBorrowBook(id) {
+            const book = appData.books.find(b => b.id === id);
+            if (!book || !appData.user) return;
+
+            if (book.status === 'available') {
+                if (book.owner.startsWith(`${appData.user.name} (`)) {
+                    showToast("O'zingiz ulashgan kitobni olib bo'lmaydi.", "error");
+                    return;
+                }
+                beginBookHandoff(book, 'pickup');
+            } else if (book.borrower === appData.user.name && book.status === 'borrowed') {
+                beginBookHandoff(book, 'return');
+            } else if (book.borrower === appData.user.name && ['pickup_pending', 'return_pending'].includes(book.status)) {
+                openBookHandoff(book);
+            }
+        }
+
+        function createBookHandoffPin() {
+            const values = new Uint32Array(1);
+            if (window.crypto && window.crypto.getRandomValues) {
+                window.crypto.getRandomValues(values);
+                return String(values[0] % 1000000).padStart(6, '0');
+            }
+            return String(Math.floor(Math.random() * 1000000)).padStart(6, '0');
+        }
+
+        function beginBookHandoff(book, action) {
+            book.status = action === 'pickup' ? 'pickup_pending' : 'return_pending';
+            if (action === 'pickup') book.borrower = appData.user.name;
+            book.transferPin = createBookHandoffPin();
+            saveData();
+            openBookHandoff(book);
+        }
+
+        function openBookHandoff(book) {
+            const isPickup = book.status === 'pickup_pending';
+            document.getElementById('book-handoff-title').textContent = isPickup ? 'Kitobni oldim — beruvchi tasdiqlaydi' : 'Kitobni qaytarish — egasi tasdiqlaydi';
+            document.getElementById('book-handoff-help').textContent = isPickup
+                ? `Oluvchi PIN kiritmaydi. Beruvchiga ko'rsatilgan kodni ayting; beruvchi quyidagi maydonga kiritsa, "${book.title}" kitobi oluvchiga rasmiylashtiriladi.`
+                : `Kitobni egasiga topshiring. Egasiga ko'rsatilgan kodni ayting; egasi quyidagi maydonga kiritsa, kitob qaytarilgan deb belgilanadi.`;
+            document.getElementById('book-handoff-code').textContent = book.transferPin;
+            document.getElementById('book-handoff-input').value = '';
+            document.getElementById('book-handoff-label').textContent = isPickup ? 'Beruvchi PIN-kodni kiritsin' : 'Kitob egasi (qabul qiluvchi) PIN-kodni kiritsin';
+            document.getElementById('book-handoff-confirm').textContent = isPickup ? 'Beruvchi PIN bilan tasdiqlaydi' : 'Egasi olganini tasdiqlaydi';
+            document.getElementById('book-handoff-modal').dataset.bookId = String(book.id);
+            openModal('book-handoff-modal');
+        }
+
+        async function copyBookHandoffPin() {
+            const pin = document.getElementById('book-handoff-code').textContent;
+            try {
+                await navigator.clipboard.writeText(pin);
+                showToast("PIN-kod nusxalandi.");
+            } catch (error) {
+                const code = document.getElementById('book-handoff-code');
+                const range = document.createRange();
+                range.selectNodeContents(code);
+                const selection = window.getSelection();
+                selection.removeAllRanges();
+                selection.addRange(range);
+                showToast("PIN-kod tanlandi. Nusxalash uchun Ctrl+C bosing.");
+            }
+        }
+
+        function confirmBookHandoff(event) {
+            event.preventDefault();
+            const modal = document.getElementById('book-handoff-modal');
+            const book = appData.books.find(item => String(item.id) === modal.dataset.bookId);
+            const enteredPin = document.getElementById('book-handoff-input').value.trim();
+            if (!book || !book.transferPin) {
+                closeModal('book-handoff-modal');
+                showToast("PIN-kod topilmadi. Jarayonni qaytadan boshlang.", "error");
+                return;
+            }
+            if (enteredPin !== book.transferPin) {
+                showToast("PIN-kod noto'g'ri. Qayta tekshirib kiriting.", "error");
+                return;
+            }
+
+            if (book.status === 'pickup_pending') {
+                book.status = 'borrowed';
+                delete book.transferPin;
+                closeModal('book-handoff-modal');
+                addPoints(10, `"${book.title}" kitobi olindi!`);
+                return;
+            }
+
+            if (book.status === 'return_pending') {
+                book.status = 'available';
+                book.borrower = null;
+                delete book.transferPin;
+                saveData();
+                closeModal('book-handoff-modal');
+                showToast("Kitob egasiga qaytarildi. Rahmat!");
+            }
+        }
+
+        function addBook(e) {
+            e.preventDefault();
+            const title = document.getElementById('book-title').value;
+            const author = document.getElementById('book-author').value;
+            const address = document.getElementById('book-address').value;
+
+            appData.books.unshift({
+                id: Date.now(),
+                title,
+                author,
+                owner: `${appData.user.name} (${address})`,
+                status: 'available',
+                borrower: null
+            });
+
+            e.target.reset();
+            closeModal('book-modal');
+            addPoints(25, "Kutubxonaga kitob qo'shildi!");
+        }
+
+        // --- EKRANGA CHIZISH (RENDER) FUNKSIYALARI ---
+        function renderAll() {
+            renderBookings();
+            renderCircles();
+            renderBooks();
+            renderRating();
+            updateUserHeader();
+        }
+
+        function renderBookings() {
+            const list = document.getElementById('booking-list');
+            document.getElementById('booking-count').textContent = `${appData.bookings.length} ta faol`;
+
+            if (appData.bookings.length === 0) {
+                list.innerHTML = `<p class="text-sm text-slate-400 text-center py-6">Hozircha bandlovlar yo'q.</p>`;
+                return;
+            }
+
+            list.innerHTML = appData.bookings.map(b => {
+                const isMine = appData.user && b.owner === appData.user.name;
+                return `
+                <div class="p-3.5 bg-slate-50 rounded-xl border border-slate-200/70 flex flex-col sm:flex-row sm:justify-between sm:items-center gap-2">
+                    <div>
+                        <div class="flex items-center gap-2">
+                            <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+                            <p class="font-bold text-sm text-slate-800">${b.place}</p>
+                        </div>
+                        <p class="text-xs text-slate-500 mt-1">
+                            <i class="fa-regular fa-calendar mr-1"></i> ${b.date} | 
+                            <i class="fa-regular fa-clock ml-1 mr-1"></i> ${b.time}
+                        </p>
+                        <p class="text-xs text-slate-600 mt-0.5">Jamoa: <span class="font-medium">${b.team}</span> (${b.owner})</p>
+                    </div>
+                    <div class="flex items-center gap-2 self-end sm:self-center">
+                        <span class="bg-emerald-100 text-emerald-800 text-xs px-2.5 py-1 rounded-full font-semibold">Band</span>
+                        ${isMine ? `<button onclick="cancelBooking(${b.id})" class="text-xs text-rose-600 hover:bg-rose-50 px-2.5 py-1 rounded-lg border border-rose-200 transition">Bekor qilish</button>` : ''}
+                    </div>
+                </div>`;
+            }).join('');
+        }
+
+        function renderCircles() {
+            const grid = document.getElementById('circles-grid');
+            grid.innerHTML = appData.circles.map(c => `
+                <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-200/80 flex flex-col justify-between space-y-4">
+                    <div>
+                        <div class="flex justify-between items-start">
+                            <span class="bg-emerald-50 text-emerald-700 text-xs px-2.5 py-1 rounded-lg font-semibold">${c.category}</span>
+                            <span class="text-xs text-slate-400"><i class="fa-solid fa-users mr-1"></i>${c.members}</span>
+                        </div>
+                        <h3 class="font-bold text-slate-900 mt-3 text-base">${c.title}</h3>
+                        <p class="text-xs text-slate-500 mt-1"><i class="fa-solid fa-user-tie mr-1.5 text-slate-400"></i>Mentor: ${c.mentor}</p>
+                        <p class="text-xs text-slate-500 mt-1"><i class="fa-regular fa-clock mr-1.5 text-slate-400"></i>${c.schedule}</p>
+                    </div>
+                    <button onclick="toggleJoinCircle(${c.id})" class="w-full py-2 rounded-xl text-xs font-semibold transition ${
+                        c.joined 
+                        ? 'bg-emerald-100 text-emerald-800 border border-emerald-200' 
+                        : 'bg-slate-900 hover:bg-slate-800 text-white'
+                    }">
+                        ${c.joined ? '<i class="fa-solid fa-check mr-1"></i> Siz a\'zosiz' : 'To\'garakka yozilish'}
+                    </button>
+                </div>
+            `).join('');
+        }
+
+        function renderBooks() {
+            const grid = document.getElementById('books-grid');
+            grid.innerHTML = appData.books.map(book => {
+                const isAvailable = book.status === 'available';
+                const isBorrowedByMe = appData.user && book.borrower === appData.user.name;
+                const isHandoffPending = isBorrowedByMe && ['pickup_pending', 'return_pending'].includes(book.status);
+
+                let btnHtml = '';
+                if (isAvailable) {
+                    btnHtml = `<button onclick="toggleBorrowBook(${book.id})" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs px-3.5 py-2 rounded-xl font-semibold transition">Kitobni oldim</button>`;
+                } else if (isHandoffPending) {
+                    btnHtml = `<button onclick="toggleBorrowBook(${book.id})" class="bg-amber-500 hover:bg-amber-600 text-white text-xs px-3.5 py-2 rounded-xl font-semibold transition">PIN bilan davom etish</button>`;
+                } else if (isBorrowedByMe) {
+                    btnHtml = `<button onclick="toggleBorrowBook(${book.id})" class="bg-amber-500 hover:bg-amber-600 text-white text-xs px-3.5 py-2 rounded-xl font-semibold transition">Qaytarish</button>`;
+                } else {
+                    btnHtml = `<span class="text-xs text-slate-400 bg-slate-100 px-3 py-1.5 rounded-xl font-medium">Band (${book.borrower})</span>`;
+                }
+                const bookStatus = isAvailable ? '● Mavjud' :
+                    book.status === 'pickup_pending' ? '● Olish tasdiqlanmoqda' :
+                    book.status === 'return_pending' ? '● Qaytarish tasdiqlanmoqda' : '● O\'qilmoqda';
+
+                return `
+                <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-200/80 flex gap-4 items-center">
+                    <div class="w-14 h-20 bg-gradient-to-br from-emerald-100 to-teal-100 text-emerald-700 rounded-xl flex flex-col items-center justify-center shrink-0 border border-emerald-200/50">
+                        <i class="fa-solid fa-book text-xl"></i>
+                    </div>
+                    <div class="flex-1 min-w-0">
+                        <h4 class="font-bold text-sm text-slate-900 truncate">${book.title}</h4>
+                        <p class="text-xs text-slate-500">${book.author}</p>
+                        <p class="text-[11px] text-slate-400 mt-1 truncate"><i class="fa-solid fa-house-user mr-1"></i>${book.owner}</p>
+                        <div class="mt-2">
+                            <span class="text-[11px] font-semibold ${isAvailable ? 'text-emerald-600' : 'text-amber-600'}">
+                                ${bookStatus}
+                            </span>
+                        </div>
+                    </div>
+                    <div>${btnHtml}</div>
+                </div>`;
+            }).join('');
+        }
+
+        function renderRating() {
+            const list = document.getElementById('rating-list');
+            // Joriy foydalanuvchini ham reytingga qo'shib saralash
+            let allUsers = [...appData.leaderboard];
+            if (appData.user) {
+                allUsers.push({
+                    name: appData.user.name + " (Siz)",
+                    desc: appData.user.mahalla,
+                    points: appData.user.points,
+                    isMe: true
+                });
+            }
+            allUsers.sort((a, b) => b.points - a.points);
+
+            list.innerHTML = allUsers.map((u, idx) => `
+                <div class="p-4 flex items-center justify-between ${u.isMe ? 'bg-emerald-50/70' : ''}">
+                    <div class="flex items-center space-x-3.5">
+                        <span class="w-7 h-7 rounded-full flex items-center justify-center font-bold text-xs ${
+                            idx === 0 ? 'bg-amber-100 text-amber-700' : 
+                            idx === 1 ? 'bg-slate-200 text-slate-700' : 
+                            idx === 2 ? 'bg-orange-100 text-orange-700' : 'bg-slate-100 text-slate-500'
+                        }">${idx + 1}</span>
+                        <div>
+                            <p class="font-bold text-sm text-slate-900">${u.name}</p>
+                            <p class="text-xs text-slate-500">${u.desc}</p>
+                        </div>
+                    </div>
+                    <span class="font-extrabold text-emerald-600 text-sm">${u.points} ball</span>
+                </div>
+            `).join('');
+        }
+
+        // --- MODAL VA XABARNOMA YORDAMCHILARI ---
+        function openModal(id) {
+            const modal = document.getElementById(id);
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeModal(id) {
+            const modal = document.getElementById(id);
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function showToast(message, type = 'success') {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            const bgColor = type === 'error' ? 'bg-rose-600' : 'bg-slate-900';
+            toast.className = `${bgColor} text-white text-xs font-medium px-4 py-3 rounded-xl shadow-lg flex items-center gap-2 toast-enter`;
+            toast.innerHTML = `<i class="fa-solid ${type === 'error' ? 'fa-circle-exclamation' : 'fa-circle-check text-emerald-400'}"></i> <span>${message}</span>`;
+            container.appendChild(toast);
+            setTimeout(() => toast.remove(), 3500);
+        }
+    </script>
+</body>
+</html>
