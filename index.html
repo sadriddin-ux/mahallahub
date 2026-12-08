@@ -48,6 +48,15 @@
 
                 <div id="register-fields" class="hidden space-y-4">
                     <div>
+                        <label for="auth-role" class="block text-xs font-bold uppercase text-slate-600 mb-1">Ilovadagi rolingiz</label>
+                        <select id="auth-role" class="w-full px-3.5 py-2.5 border border-slate-200 rounded-xl text-sm bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                            <option value="">Rolni tanlang</option>
+                            <option value="student">O'quvchi — to'garaklarga yozilish va ilovadan foydalanish</option>
+                            <option value="mentor">Mentor — to'garak ochish va olib borish</option>
+                            <option value="other">Boshqa</option>
+                        </select>
+                    </div>
+                    <div>
                         <label class="block text-xs font-bold uppercase text-slate-600 mb-1">Mahallangizni tanlang</label>
                         <select id="auth-mahalla" class="w-full px-3.5 py-2.5 border border-slate-200 rounded-xl text-sm bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500">
                             <option value="Navbahor MFY">Navbahor MFY</option>
@@ -107,7 +116,7 @@
                     </div>
                     <div class="text-right hidden sm:block">
                         <p id="user-name-display" class="text-sm font-semibold">Foydalanuvchi</p>
-                        <p class="text-[11px] text-emerald-200">Faol a'zo</p>
+                        <p id="user-role-display" class="text-[11px] text-emerald-200">O'quvchi</p>
                     </div>
                     <button onclick="logout()" title="Chiqish" class="bg-white/10 hover:bg-white/20 px-3 py-2 rounded-xl text-xs font-medium transition flex items-center gap-1.5">
                         <i class="fa-solid fa-right-from-bracket"></i> <span class="hidden sm:inline">Chiqish</span>
@@ -203,7 +212,7 @@
                         <h2 class="text-base font-bold text-slate-900">Tengdosh-tengdoshga bepul to'garaklar</h2>
                         <p class="text-xs text-slate-500">O'z bilimingizni ulashing (+25 ballgacha) yoki mavjud to'garaklarga yoziling (+15 ball).</p>
                     </div>
-                    <button onclick="openModal('circle-modal')" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs px-4 py-2.5 rounded-xl font-semibold transition flex items-center justify-center gap-1.5 shadow-sm">
+                    <button id="create-circle-btn" onclick="openCircleCreateModal()" class="hidden bg-emerald-600 hover:bg-emerald-700 text-white text-xs px-4 py-2.5 rounded-xl font-semibold transition flex items-center justify-center gap-1.5 shadow-sm">
                         <i class="fa-solid fa-plus"></i> Yangi to'garak ochish
                     </button>
                 </div>
@@ -430,6 +439,8 @@
 
         // Ma'lumotlarni localStorage dan olish
         let appData = JSON.parse(localStorage.getItem('mahallaHubData')) || defaultData;
+        appData.profiles = Array.isArray(appData.profiles) ? appData.profiles : [];
+        if (appData.user && !appData.user.role) appData.user.role = 'student';
         if (appData.user && appData.user.points === 100) {
             appData.user.points = 0;
             localStorage.setItem('mahallaHubData', JSON.stringify(appData));
@@ -471,16 +482,19 @@
             const regBtn = document.getElementById('toggle-register');
             const regFields = document.getElementById('register-fields');
             const submitBtn = document.getElementById('auth-submit-btn');
+            const roleSelect = document.getElementById('auth-role');
 
             if (mode === 'login') {
                 loginBtn.className = "flex-1 py-2 text-sm font-semibold rounded-lg bg-white text-emerald-600 shadow-sm transition";
                 regBtn.className = "flex-1 py-2 text-sm font-medium rounded-lg text-slate-500 transition";
                 regFields.classList.add('hidden');
+                roleSelect.required = false;
                 submitBtn.textContent = "Tizimga kirish";
             } else {
                 regBtn.className = "flex-1 py-2 text-sm font-semibold rounded-lg bg-white text-emerald-600 shadow-sm transition";
                 loginBtn.className = "flex-1 py-2 text-sm font-medium rounded-lg text-slate-500 transition";
                 regFields.classList.remove('hidden');
+                roleSelect.required = true;
                 submitBtn.textContent = "Ro'yxatdan o'tish";
             }
         }
@@ -490,19 +504,35 @@
             const name = document.getElementById('auth-name').value.trim();
             const mahalla = document.getElementById('auth-mahalla').value;
             const phone = document.getElementById('auth-phone').value.trim();
+            const role = authMode === 'register' ? document.getElementById('auth-role').value : '';
             if (authMode === 'register' && name.split(/\s+/).length < 2) {
                 showToast("Ro'yxatdan o'tish uchun ism va familiyangizni kiriting.", "error");
                 return;
             }
-            loginUser(name, mahalla, phone);
+            if (authMode === 'register' && !role) {
+                showToast("Ilovadagi rolingizni tanlang.", "error");
+                return;
+            }
+            loginUser(name, mahalla, phone, role);
         }
 
         function demoLogin() {
-            loginUser("Azizbek Qodirov", "Navbahor MFY", "");
+            loginUser("Azizbek Qodirov", "Navbahor MFY", "", "student");
         }
 
-        function loginUser(name, mahalla, phone) {
-            appData.user = { name: name, mahalla: mahalla, phone: phone, points: 0 };
+        function loginUser(name, mahalla, phone, role) {
+            const savedProfile = appData.profiles.find(profile => profile.phone === phone);
+            const activeRole = role || (savedProfile && savedProfile.role) || 'student';
+            if (role) {
+                if (savedProfile) {
+                    savedProfile.name = name;
+                    savedProfile.mahalla = mahalla;
+                    savedProfile.role = role;
+                } else {
+                    appData.profiles.push({ name, mahalla, phone, role });
+                }
+            }
+            appData.user = { name, mahalla, phone, role: activeRole, points: 0 };
             saveData();
             showApp();
             showToast(`Xush kelibsiz, ${name}!`);
@@ -524,8 +554,11 @@
         function updateUserHeader() {
             if (!appData.user) return;
             document.getElementById('user-name-display').textContent = appData.user.name;
+            const roleLabels = { mentor: 'Mentor', student: "O'quvchi", other: 'Boshqa' };
+            document.getElementById('user-role-display').textContent = roleLabels[appData.user.role] || "O'quvchi";
             document.getElementById('user-mahalla-display').innerHTML = `<i class="fa-solid fa-location-dot text-[10px]"></i> ${appData.user.mahalla}`;
             document.getElementById('user-points-display').textContent = `${appData.user.points} ball`;
+            document.getElementById('create-circle-btn').classList.toggle('hidden', appData.user.role !== 'mentor');
         }
 
         function addPoints(pts, reason) {
@@ -734,8 +767,21 @@
             showToast("To'garakdan chiqdingiz. Fikringiz uchun rahmat.");
         }
 
+        function openCircleCreateModal() {
+            if (!appData.user || appData.user.role !== 'mentor') {
+                showToast("Yangi to'garakni faqat mentorlar ochishi mumkin.", "error");
+                return;
+            }
+            openModal('circle-modal');
+        }
+
         function addCircle(e) {
             e.preventDefault();
+            if (!appData.user || appData.user.role !== 'mentor') {
+                showToast("Yangi to'garakni faqat mentorlar ochishi mumkin.", "error");
+                closeModal('circle-modal');
+                return;
+            }
             const category = document.getElementById('circle-cat').value;
             const title = document.getElementById('circle-title').value;
             const schedule = document.getElementById('circle-schedule').value;
