@@ -125,11 +125,32 @@
             </div>
         </header>
 
+        <div class="bg-orange-50 border-b border-orange-100">
+            <div class="max-w-5xl mx-auto px-4 py-3 flex items-center gap-3">
+                <div class="w-10 h-10 rounded-xl bg-orange-100 text-orange-600 flex items-center justify-center shrink-0">
+                    <i class="fa-solid fa-fire text-lg"></i>
+                </div>
+                <div class="flex-1 min-w-0">
+                    <div class="flex items-center justify-between gap-3">
+                        <p id="streak-summary" class="text-sm font-bold text-slate-800 truncate" aria-live="polite">Ketma-ket foydalanish: 0 kun</p>
+                        <p id="streak-progress-label" class="text-xs font-bold text-orange-700 shrink-0">0/7 kun</p>
+                    </div>
+                    <p class="text-xs text-slate-600 mt-0.5">7 kun ketma-ket foydalaning va 50 ball oling.</p>
+                    <div class="h-1.5 bg-orange-100 rounded-full mt-2 overflow-hidden">
+                        <div id="streak-progress-bar" class="h-full bg-orange-500 rounded-full transition-all duration-300" style="width: 0%"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
         <!-- Navigation Tabs -->
         <nav class="bg-white shadow-sm border-b sticky top-0 z-20">
             <div class="max-w-5xl mx-auto flex overflow-x-auto">
                 <button onclick="switchTab('sports')" id="btn-sports" class="tab-btn flex-1 py-3.5 px-4 text-center text-sm font-semibold text-emerald-600 border-b-2 border-emerald-600 whitespace-nowrap transition">
                     <i class="fa-solid fa-futbol mr-1.5"></i> Sport maydonlari
+                </button>
+                <button onclick="switchTab('events')" id="btn-events" class="tab-btn flex-1 py-3.5 px-4 text-center text-sm font-medium text-slate-500 hover:text-slate-700 whitespace-nowrap transition">
+                    <i class="fa-solid fa-medal mr-1.5"></i> Musobaqalar
                 </button>
                 <button onclick="switchTab('circles')" id="btn-circles" class="tab-btn flex-1 py-3.5 px-4 text-center text-sm font-medium text-slate-500 hover:text-slate-700 whitespace-nowrap transition">
                     <i class="fa-solid fa-chalkboard-user mr-1.5"></i> To'garaklar
@@ -205,6 +226,41 @@
                 </div>
             </section>
 
+            <!-- ==================== TAB 2: MUSOBAQALAR ==================== -->
+            <section id="tab-events" class="tab-content hidden space-y-5">
+                <div class="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-3 bg-white p-4 rounded-2xl border border-slate-200/80 shadow-sm">
+                    <div>
+                        <h2 class="text-base font-bold text-slate-900">Mahalla va maktab musobaqalari</h2>
+                        <p class="text-xs text-slate-500">Futbol turnirlari, fan olimpiadalari va boshqa bellashuvlar.</p>
+                    </div>
+                    <button id="event-create-btn" onclick="openEventCreateModal()" class="hidden bg-emerald-600 hover:bg-emerald-700 text-white text-xs px-4 py-2.5 rounded-xl font-semibold transition items-center justify-center gap-1.5 shadow-sm">
+                        <i class="fa-solid fa-plus"></i> Musobaqa yaratish
+                    </button>
+                </div>
+
+                <div class="bg-sky-50 border border-sky-100 p-4 rounded-2xl flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <div class="min-w-0">
+                        <p id="event-auth-status" class="text-sm font-semibold text-slate-800">Musobaqada qatnashish uchun telefonni tasdiqlang.</p>
+                        <p class="text-xs text-slate-600 mt-1">SMS tasdiqlash orqali ro‘yxatdan o‘tish himoyalanadi.</p>
+                    </div>
+                    <div class="flex flex-wrap gap-2 shrink-0">
+                        <button id="event-auth-btn" onclick="openEventAuthModal()" class="bg-white border border-sky-200 text-sky-800 text-xs px-3.5 py-2 rounded-xl font-semibold hover:bg-sky-100 transition">Telefonni tasdiqlash</button>
+                        <button id="event-auth-copy-id" onclick="copyEventAuthUserId()" class="hidden bg-white border border-sky-200 text-sky-800 text-xs px-3.5 py-2 rounded-xl font-semibold hover:bg-sky-100 transition">UID nusxalash</button>
+                        <button id="event-auth-logout" onclick="logoutEventAuth()" class="hidden bg-white border border-slate-200 text-slate-600 text-xs px-3.5 py-2 rounded-xl font-semibold hover:bg-slate-50 transition">Chiqish</button>
+                    </div>
+                </div>
+
+                <div class="flex flex-wrap gap-2" role="group" aria-label="Musobaqa turini tanlash">
+                    <button type="button" onclick="setEventFilter('all')" data-event-filter="all" class="event-filter-btn px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-900 text-white">Barchasi</button>
+                    <button type="button" onclick="setEventFilter('sport')" data-event-filter="sport" class="event-filter-btn px-3.5 py-2 rounded-xl text-xs font-semibold bg-white text-slate-600 border border-slate-200">Sport</button>
+                    <button type="button" onclick="setEventFilter('academic')" data-event-filter="academic" class="event-filter-btn px-3.5 py-2 rounded-xl text-xs font-semibold bg-white text-slate-600 border border-slate-200">Fan musobaqalari</button>
+                </div>
+
+                <div id="events-grid" class="grid md:grid-cols-2 gap-4" aria-live="polite">
+                    <p class="md:col-span-2 text-sm text-slate-500 bg-white p-6 rounded-2xl border border-slate-200">Musobaqalar yuklanmoqda...</p>
+                </div>
+            </section>
+
             <!-- ==================== TAB 2: TO'GARAKLAR ==================== -->
             <section id="tab-circles" class="tab-content hidden space-y-5">
                 <div class="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-3 bg-white p-4 rounded-2xl border border-slate-200/80 shadow-sm">
@@ -232,6 +288,19 @@
                     <button onclick="openModal('book-modal')" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs px-4 py-2.5 rounded-xl font-semibold transition flex items-center justify-center gap-1.5 shadow-sm">
                         <i class="fa-solid fa-book-medical"></i> Kitob qo'shish
                     </button>
+                </div>
+
+                <div class="bg-white p-4 rounded-2xl border border-slate-200/80 shadow-sm">
+                    <h3 class="font-bold text-sm text-slate-900 mb-3">
+                        <i class="fa-solid fa-chart-line text-emerald-600 mr-1.5"></i> Eng ko'p foydalanilgan kitoblar
+                    </h3>
+                    <div id="popular-books" class="grid sm:grid-cols-2 lg:grid-cols-3 gap-3" aria-live="polite"></div>
+                </div>
+
+                <div class="relative">
+                    <label for="book-search" class="sr-only">Kitoblarni qidirish</label>
+                    <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400"></i>
+                    <input id="book-search" type="search" oninput="renderBooks()" placeholder="Kitob nomi, muallif yoki egasi bo'yicha qidirish..." class="w-full pl-10 pr-4 py-3 bg-white border border-slate-200 rounded-xl text-sm shadow-sm focus:outline-none focus:ring-2 focus:ring-emerald-500">
                 </div>
 
                 <div id="books-grid" class="grid sm:grid-cols-2 gap-4">
@@ -408,10 +477,122 @@
         </div>
     </div>
 
+    <!-- Musobaqa yaratish -->
+    <div id="event-create-modal" class="fixed inset-0 bg-slate-900/50 backdrop-blur-xs hidden items-center justify-center p-4 z-50">
+        <div class="bg-white w-full max-w-lg max-h-[90vh] overflow-y-auto rounded-2xl p-6 shadow-xl">
+            <div class="flex justify-between items-center mb-4">
+                <h3 class="font-bold text-lg text-slate-900">Yangi musobaqa</h3>
+                <button type="button" onclick="closeModal('event-create-modal')" class="text-slate-400 hover:text-slate-600" aria-label="Yopish"><i class="fa-solid fa-xmark text-lg"></i></button>
+            </div>
+            <form onsubmit="createEvent(event)" class="space-y-3.5">
+                <div>
+                    <label for="event-title" class="block text-xs font-semibold text-slate-700 mb-1">Musobaqa nomi</label>
+                    <input id="event-title" type="text" required maxlength="120" placeholder="Masalan: Mahallalararo mini-futbol turniri" class="w-full p-2.5 border border-slate-200 rounded-xl text-sm bg-slate-50 focus:bg-white focus:outline-none focus:border-emerald-500">
+                </div>
+                <div class="grid sm:grid-cols-2 gap-3">
+                    <div>
+                        <label for="event-category" class="block text-xs font-semibold text-slate-700 mb-1">Yo‘nalish</label>
+                        <select id="event-category" required class="w-full p-2.5 border border-slate-200 rounded-xl text-sm bg-slate-50">
+                            <option value="sport">Sport</option>
+                            <option value="academic">Fan musobaqasi</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label for="event-scope" class="block text-xs font-semibold text-slate-700 mb-1">Kimlar o‘rtasida</label>
+                        <select id="event-scope" required class="w-full p-2.5 border border-slate-200 rounded-xl text-sm bg-slate-50">
+                            <option value="mahalla">Mahallalar o‘rtasida</option>
+                            <option value="school">Maktablar o‘rtasida</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="grid sm:grid-cols-2 gap-3">
+                    <div>
+                        <label for="event-discipline" class="block text-xs font-semibold text-slate-700 mb-1">Sport turi yoki fan</label>
+                        <input id="event-discipline" type="text" required maxlength="80" placeholder="Masalan: Futbol yoki Matematika" class="w-full p-2.5 border border-slate-200 rounded-xl text-sm bg-slate-50">
+                    </div>
+                    <div>
+                        <label for="event-format" class="block text-xs font-semibold text-slate-700 mb-1">Ishtirok shakli</label>
+                        <select id="event-format" required class="w-full p-2.5 border border-slate-200 rounded-xl text-sm bg-slate-50">
+                            <option value="team">Jamoaviy</option>
+                            <option value="individual">Yakka tartibda</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="grid sm:grid-cols-2 gap-3">
+                    <div>
+                        <label for="event-starts-at" class="block text-xs font-semibold text-slate-700 mb-1">Sana va vaqt</label>
+                        <input id="event-starts-at" type="datetime-local" required class="w-full p-2.5 border border-slate-200 rounded-xl text-sm bg-slate-50">
+                    </div>
+                    <div>
+                        <label for="event-location" class="block text-xs font-semibold text-slate-700 mb-1">O‘tkaziladigan joy</label>
+                        <input id="event-location" type="text" required maxlength="160" placeholder="Maktab sport maydoni" class="w-full p-2.5 border border-slate-200 rounded-xl text-sm bg-slate-50">
+                    </div>
+                </div>
+                <div>
+                    <label for="event-description" class="block text-xs font-semibold text-slate-700 mb-1">Tavsif va shartlar</label>
+                    <textarea id="event-description" rows="3" maxlength="1000" placeholder="Ro‘yxatdan o‘tish muddati, yosh toifasi va boshqa shartlar..." class="w-full p-2.5 border border-slate-200 rounded-xl text-sm bg-slate-50"></textarea>
+                </div>
+                <div class="flex gap-2">
+                    <button type="button" onclick="closeModal('event-create-modal')" class="flex-1 py-2.5 rounded-xl border border-slate-200 text-sm font-semibold text-slate-600">Bekor qilish</button>
+                    <button type="submit" class="flex-1 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-bold">E’lon qilish</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Musobaqaga ro‘yxatdan o‘tish -->
+    <div id="event-register-modal" class="fixed inset-0 bg-slate-900/50 backdrop-blur-xs hidden items-center justify-center p-4 z-50">
+        <div class="bg-white w-full max-w-md rounded-2xl p-6 shadow-xl">
+            <div class="flex justify-between items-center mb-4">
+                <h3 id="event-register-title" class="font-bold text-lg text-slate-900">Musobaqaga yozilish</h3>
+                <button type="button" onclick="closeModal('event-register-modal')" class="text-slate-400 hover:text-slate-600" aria-label="Yopish"><i class="fa-solid fa-xmark text-lg"></i></button>
+            </div>
+            <form onsubmit="registerForEvent(event)" class="space-y-3.5">
+                <div>
+                    <label id="event-participant-label" for="event-participant-name" class="block text-xs font-semibold text-slate-700 mb-1">Ishtirokchi nomi</label>
+                    <input id="event-participant-name" type="text" required maxlength="100" class="w-full p-2.5 border border-slate-200 rounded-xl text-sm bg-slate-50">
+                </div>
+                <div>
+                    <label for="event-participant-organization" class="block text-xs font-semibold text-slate-700 mb-1">Maktab yoki mahalla</label>
+                    <input id="event-participant-organization" type="text" required maxlength="120" class="w-full p-2.5 border border-slate-200 rounded-xl text-sm bg-slate-50">
+                </div>
+                <div class="flex gap-2">
+                    <button type="button" onclick="closeModal('event-register-modal')" class="flex-1 py-2.5 rounded-xl border border-slate-200 text-sm font-semibold text-slate-600">Bekor qilish</button>
+                    <button type="submit" class="flex-1 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-bold">Ro‘yxatdan o‘tish</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Telefon orqali OTP autentifikatsiyasi -->
+    <div id="event-auth-modal" class="fixed inset-0 bg-slate-900/50 backdrop-blur-xs hidden items-center justify-center p-4 z-50">
+        <div class="bg-white w-full max-w-md rounded-2xl p-6 shadow-xl">
+            <div class="flex justify-between items-center mb-4">
+                <h3 class="font-bold text-lg text-slate-900">Telefonni tasdiqlash</h3>
+                <button type="button" onclick="closeModal('event-auth-modal')" class="text-slate-400 hover:text-slate-600" aria-label="Yopish"><i class="fa-solid fa-xmark text-lg"></i></button>
+            </div>
+            <form onsubmit="requestEventOtp(event)" class="space-y-3.5">
+                <div>
+                    <label for="event-auth-phone" class="block text-xs font-semibold text-slate-700 mb-1">Telefon raqam (+998...)</label>
+                    <input id="event-auth-phone" type="tel" required autocomplete="tel" placeholder="+998 90 123 45 67" class="w-full p-2.5 border border-slate-200 rounded-xl text-sm bg-slate-50">
+                </div>
+                <button id="event-auth-send-code" type="submit" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-semibold py-2.5 rounded-xl text-sm">SMS kod yuborish</button>
+            </form>
+            <form id="event-auth-verify-form" onsubmit="verifyEventOtp(event)" class="hidden space-y-3.5 mt-3">
+                <div>
+                    <label for="event-auth-code" class="block text-xs font-semibold text-slate-700 mb-1">SMS tasdiqlash kodi</label>
+                    <input id="event-auth-code" type="text" required inputmode="numeric" autocomplete="one-time-code" maxlength="8" class="w-full p-2.5 border border-slate-200 rounded-xl text-sm bg-slate-50">
+                </div>
+                <button type="submit" class="w-full bg-sky-700 hover:bg-sky-800 text-white font-semibold py-2.5 rounded-xl text-sm">Kodni tasdiqlash</button>
+            </form>
+        </div>
+    </div>
+
     <!-- Toast Xabarnoma Konteyneri -->
     <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2"></div>
 
     <!-- ================= JAVASCRIPT LOGIKASI ================= -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <script>
         // Boshlang'ich ma'lumotlar (Agar brauzer xotirasida bo'lmasa yuklanadi)
         const defaultData = {
@@ -426,9 +607,9 @@
                 { id: 3, category: "Xorijiy tillar", title: "Ingliz tili: Speaking Club", mentor: "Nilufar Sobirova", schedule: "Juma, 16:00 (Maktab kutubxonasi)", members: 18, joined: false }
             ],
             books: [
-                { id: 1, title: "Atomic Habits (Odatlar)", author: "Jeyms Klir", owner: "Dilshod (3-uy)", status: "available", borrower: null },
-                { id: 2, title: "Sariq devni minib", author: "Xudoyberdi To'xtaboyev", owner: "Malika (12-uy)", status: "available", borrower: null },
-                { id: 3, title: "Alkimyogar", author: "Paulo Koelo", owner: "Sardor (7-uy)", status: "borrowed", borrower: "Azizbek Qodirov" }
+                { id: 1, title: "Atomic Habits (Odatlar)", author: "Jeyms Klir", owner: "Dilshod (3-uy)", status: "available", borrower: null, borrowCount: 12 },
+                { id: 2, title: "Sariq devni minib", author: "Xudoyberdi To'xtaboyev", owner: "Malika (12-uy)", status: "available", borrower: null, borrowCount: 18 },
+                { id: 3, title: "Alkimyogar", author: "Paulo Koelo", owner: "Sardor (7-uy)", status: "borrowed", borrower: "Azizbek Qodirov", borrowCount: 9 }
             ],
             leaderboard: [
                 { name: "Sardor Rahimov", desc: "12 ta tadbir va 2 ta to'garak", points: 340 },
@@ -437,9 +618,31 @@
             ]
         };
 
+        const SUPABASE_URL = 'https://mlcojepeokbryolckqvq.supabase.co';
+        const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_3GIDEz0By5EL51v-lqEEKg_TJc4GbAw';
+        const supabaseClient = window.supabase && window.supabase.createClient
+            ? window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY)
+            : null;
+
         // Ma'lumotlarni localStorage dan olish
         let appData = JSON.parse(localStorage.getItem('mahallaHubData')) || defaultData;
         appData.profiles = Array.isArray(appData.profiles) ? appData.profiles : [];
+        appData.userPoints = appData.userPoints && typeof appData.userPoints === 'object' && !Array.isArray(appData.userPoints) ? appData.userPoints : {};
+        appData.streaks = appData.streaks && typeof appData.streaks === 'object' && !Array.isArray(appData.streaks) ? appData.streaks : {};
+        if (appData.user) {
+            const userKey = getUserKey(appData.user);
+            if (!Object.prototype.hasOwnProperty.call(appData.userPoints, userKey)) {
+                appData.userPoints[userKey] = Number(appData.user.points) || 0;
+            }
+        }
+        if (Array.isArray(appData.books)) {
+            appData.books.forEach(book => {
+                if (!Number.isFinite(Number(book.borrowCount))) {
+                    const sampleBook = defaultData.books.find(item => item.id === book.id && item.title === book.title);
+                    book.borrowCount = sampleBook ? sampleBook.borrowCount : 0;
+                }
+            });
+        }
         if (appData.user && !appData.user.role) appData.user.role = 'student';
         if (appData.user && appData.user.points === 100) {
             appData.user.points = 0;
@@ -468,11 +671,23 @@
             // Bugungi sanani default qilib qo'yish
             document.getElementById('sport-date').valueAsDate = new Date();
 
+            const streakResult = appData.user ? recordDailyStreak() : { changed: false, rewarded: false };
             if (appData.user) {
                 showApp();
             }
             renderAll();
+            if (streakResult.changed) saveData();
+            if (streakResult.rewarded) showToast("7 kunlik streak! 50 ball hisobingizga qo'shildi.");
         };
+
+        document.addEventListener('visibilitychange', function() {
+            if (document.visibilityState !== 'visible' || !appData.user) return;
+            const streakResult = recordDailyStreak();
+            if (!streakResult.changed) return;
+            saveData();
+            updateUserHeader();
+            if (streakResult.rewarded) showToast("7 kunlik streak! 50 ball hisobingizga qo'shildi.");
+        });
 
         // --- AUTH LOGIKASI ---
         let authMode = 'login';
@@ -520,6 +735,39 @@
             loginUser("Azizbek Qodirov", "Navbahor MFY", "", "student");
         }
 
+        function getUserKey(user) {
+            const phone = String(user.phone || '').replace(/\D/g, '');
+            return phone ? `phone:${phone}` : `name:${String(user.name || '').trim().toLocaleLowerCase()}`;
+        }
+
+        function getLocalDateKey(date) {
+            const year = date.getFullYear();
+            const month = String(date.getMonth() + 1).padStart(2, '0');
+            const day = String(date.getDate()).padStart(2, '0');
+            return `${year}-${month}-${day}`;
+        }
+
+        function recordDailyStreak() {
+            const userKey = getUserKey(appData.user);
+            const streak = appData.streaks[userKey] || { currentDays: 0, lastActivityDate: null };
+            const today = getLocalDateKey(new Date());
+            if (streak.lastActivityDate === today) return { changed: false, rewarded: false };
+
+            const yesterdayDate = new Date();
+            yesterdayDate.setDate(yesterdayDate.getDate() - 1);
+            const yesterday = getLocalDateKey(yesterdayDate);
+            streak.currentDays = streak.lastActivityDate === yesterday ? (Number(streak.currentDays) || 0) + 1 : 1;
+            streak.lastActivityDate = today;
+
+            const rewarded = streak.currentDays % 7 === 0;
+            if (rewarded) {
+                appData.user.points = (Number(appData.user.points) || 0) + 50;
+                appData.userPoints[userKey] = appData.user.points;
+            }
+            appData.streaks[userKey] = streak;
+            return { changed: true, rewarded };
+        }
+
         function loginUser(name, mahalla, phone, role) {
             const savedProfile = appData.profiles.find(profile => profile.phone === phone);
             const activeRole = role || (savedProfile && savedProfile.role) || 'student';
@@ -532,10 +780,18 @@
                     appData.profiles.push({ name, mahalla, phone, role });
                 }
             }
-            appData.user = { name, mahalla, phone, role: activeRole, points: 0 };
+            const userKey = getUserKey({ name, phone });
+            const storedPoints = Object.prototype.hasOwnProperty.call(appData.userPoints, userKey)
+                ? Number(appData.userPoints[userKey]) || 0
+                : Number(savedProfile && savedProfile.points) || 0;
+            appData.user = { name, mahalla, phone, role: activeRole, points: storedPoints };
+            appData.userPoints[userKey] = storedPoints;
+            const streakResult = recordDailyStreak();
             saveData();
             showApp();
-            showToast(`Xush kelibsiz, ${name}!`);
+            showToast(streakResult.rewarded
+                ? "7 kunlik streak! 50 ball hisobingizga qo'shildi."
+                : `Xush kelibsiz, ${name}!`);
         }
 
         function showApp() {
@@ -559,12 +815,26 @@
             document.getElementById('user-mahalla-display').innerHTML = `<i class="fa-solid fa-location-dot text-[10px]"></i> ${appData.user.mahalla}`;
             document.getElementById('user-points-display').textContent = `${appData.user.points} ball`;
             document.getElementById('create-circle-btn').classList.toggle('hidden', appData.user.role !== 'mentor');
+            updateStreakDisplay();
+        }
+
+        function updateStreakDisplay() {
+            const streak = appData.streaks[getUserKey(appData.user)] || { currentDays: 0 };
+            const currentDays = Number(streak.currentDays) || 0;
+            const progressDays = currentDays === 0 ? 0 : ((currentDays - 1) % 7) + 1;
+            const progressLabel = document.getElementById('streak-progress-label');
+            document.getElementById('streak-summary').textContent = `Ketma-ket foydalanish: ${currentDays} kun`;
+            progressLabel.textContent = currentDays > 0 && currentDays % 7 === 0
+                ? '7/7 kun — mukofot olindi'
+                : `${progressDays}/7 kun`;
+            document.getElementById('streak-progress-bar').style.width = `${(progressDays / 7) * 100}%`;
         }
 
         function addPoints(pts, reason) {
             if (!appData.user) return;
             const cappedPoints = Math.min(Math.max(0, Number(pts) || 0), 25);
             appData.user.points += cappedPoints;
+            appData.userPoints[getUserKey(appData.user)] = appData.user.points;
             saveData();
             updateUserHeader();
             showToast(`${reason} (+${cappedPoints} ball)`);
@@ -581,6 +851,419 @@
             const btn = document.getElementById('btn-' + tabId);
             btn.classList.add('text-emerald-600', 'border-b-2', 'border-emerald-600', 'font-semibold');
             btn.classList.remove('text-slate-500', 'font-medium');
+            if (tabId === 'events') {
+                renderEvents();
+                refreshEventAuthState();
+            }
+        }
+
+        let eventFilter = 'all';
+        let activeEventId = null;
+        let pendingEventPhone = '';
+        let loadedEvents = [];
+
+        function escapeEventHtml(value) {
+            return String(value == null ? '' : value).replace(/[&<>"']/g, character => ({
+                '&': '&amp;',
+                '<': '&lt;',
+                '>': '&gt;',
+                '"': '&quot;',
+                "'": '&#39;'
+            })[character]);
+        }
+
+        function formatEventPhone(value) {
+            let digits = String(value || '').replace(/\D/g, '');
+            if (digits.startsWith('998')) digits = digits.slice(3);
+            if (digits.startsWith('0') && digits.length === 10) digits = digits.slice(1);
+            if (digits.length !== 9) return null;
+            return `+998${digits}`;
+        }
+
+        function openEventAuthModal(eventId = null) {
+            activeEventId = eventId;
+            const phoneInput = document.getElementById('event-auth-phone');
+            if (appData.user && appData.user.phone) phoneInput.value = appData.user.phone;
+            document.getElementById('event-auth-verify-form').classList.add('hidden');
+            document.getElementById('event-auth-code').value = '';
+            openModal('event-auth-modal');
+        }
+
+        async function requestEventOtp(event) {
+            event.preventDefault();
+            if (!supabaseClient) {
+                showToast("Supabase kutubxonasi yuklanmadi. Sahifani yangilang.", "error");
+                return;
+            }
+            const phone = formatEventPhone(document.getElementById('event-auth-phone').value);
+            if (!phone) {
+                showToast("Telefon raqamini +998 bilan to‘g‘ri kiriting.", "error");
+                return;
+            }
+
+            const { error } = await supabaseClient.auth.signInWithOtp({ phone });
+            if (error) {
+                showToast(`SMS kod yuborilmadi: ${error.message}`, "error");
+                return;
+            }
+            pendingEventPhone = phone;
+            document.getElementById('event-auth-verify-form').classList.remove('hidden');
+            showToast("SMS tasdiqlash kodi yuborildi.");
+        }
+
+        async function verifyEventOtp(event) {
+            event.preventDefault();
+            if (!supabaseClient || !pendingEventPhone) {
+                showToast("Avval telefon raqamni kiriting va SMS kod so‘rang.", "error");
+                return;
+            }
+            const token = document.getElementById('event-auth-code').value.trim();
+            const { error } = await supabaseClient.auth.verifyOtp({
+                phone: pendingEventPhone,
+                token,
+                type: 'sms'
+            });
+            if (error) {
+                showToast(`SMS kodi tasdiqlanmadi: ${error.message}`, "error");
+                return;
+            }
+            closeModal('event-auth-modal');
+            pendingEventPhone = '';
+            await refreshEventAuthState();
+            showToast("Telefon raqam tasdiqlandi.");
+            if (activeEventId) openEventRegistration(activeEventId);
+        }
+
+        async function refreshEventAuthState() {
+            const status = document.getElementById('event-auth-status');
+            const authButton = document.getElementById('event-auth-btn');
+            const copyButton = document.getElementById('event-auth-copy-id');
+            const logoutButton = document.getElementById('event-auth-logout');
+            const createButton = document.getElementById('event-create-btn');
+            createButton.classList.add('hidden');
+            copyButton.classList.add('hidden');
+
+            if (!supabaseClient) {
+                status.textContent = "Supabase xizmati ulanmagan. Sahifani qayta yuklang.";
+                authButton.classList.add('hidden');
+                logoutButton.classList.add('hidden');
+                return;
+            }
+
+            const { data: sessionData, error: sessionError } = await supabaseClient.auth.getSession();
+            if (sessionError) {
+                status.textContent = `Kirish holatini tekshirib bo‘lmadi: ${sessionError.message}`;
+                authButton.classList.remove('hidden');
+                logoutButton.classList.add('hidden');
+                return;
+            }
+
+            const user = sessionData.session ? sessionData.session.user : null;
+            if (!user) {
+                status.textContent = "Musobaqada qatnashish uchun telefonni SMS orqali tasdiqlang.";
+                authButton.classList.remove('hidden');
+                logoutButton.classList.add('hidden');
+                return;
+            }
+
+            authButton.classList.add('hidden');
+            logoutButton.classList.remove('hidden');
+            const { data: adminRecord, error: adminError } = await supabaseClient
+                .from('event_admins')
+                .select('user_id')
+                .eq('user_id', user.id)
+                .maybeSingle();
+
+            if (adminError) {
+                status.textContent = `Admin ruxsatini tekshirib bo‘lmadi: ${adminError.message}`;
+                return;
+            }
+            if (adminRecord) {
+                status.textContent = "Telefon tasdiqlandi. Super admin sifatida musobaqa yaratishingiz mumkin.";
+                createButton.classList.remove('hidden');
+            } else {
+                status.textContent = `Telefon tasdiqlandi. Ishtirok etishingiz mumkin. Admin UID: ${user.id}`;
+                copyButton.classList.remove('hidden');
+            }
+        }
+
+        async function copyEventAuthUserId() {
+            if (!supabaseClient) return;
+            const { data, error } = await supabaseClient.auth.getSession();
+            if (error) {
+                showToast(`UID olinmadi: ${error.message}`, "error");
+                return;
+            }
+            const user = data.session ? data.session.user : null;
+            if (!user) {
+                showToast("Avval telefon raqamni tasdiqlang.", "error");
+                return;
+            }
+            try {
+                await navigator.clipboard.writeText(user.id);
+                showToast("Auth UID nusxalandi.");
+            } catch (error) {
+                showToast("UID ni status matnidan belgilang va nusxalang.", "error");
+            }
+        }
+
+        async function logoutEventAuth() {
+            if (!supabaseClient) return;
+            const { error } = await supabaseClient.auth.signOut();
+            if (error) {
+                showToast(`Chiqishda xatolik: ${error.message}`, "error");
+                return;
+            }
+            await refreshEventAuthState();
+            await renderEvents();
+        }
+
+        function setEventFilter(filter) {
+            eventFilter = filter;
+            document.querySelectorAll('.event-filter-btn').forEach(button => {
+                const isActive = button.dataset.eventFilter === filter;
+                button.className = `event-filter-btn px-3.5 py-2 rounded-xl text-xs font-semibold ${
+                    isActive ? 'bg-slate-900 text-white' : 'bg-white text-slate-600 border border-slate-200'
+                }`;
+            });
+            renderEvents();
+        }
+
+        async function renderEvents() {
+            const grid = document.getElementById('events-grid');
+            if (!supabaseClient) {
+                grid.innerHTML = '<p class="md:col-span-2 text-sm text-rose-700 bg-rose-50 p-5 rounded-2xl">Supabase xizmati yuklanmadi. Internet aloqasini tekshirib, sahifani qayta oching.</p>';
+                return;
+            }
+
+            grid.innerHTML = '<p class="md:col-span-2 text-sm text-slate-500 bg-white p-6 rounded-2xl border border-slate-200">Musobaqalar yuklanmoqda...</p>';
+            let eventsQuery = supabaseClient
+                .from('events')
+                .select('id,title,category,scope,discipline,format,starts_at,location,description')
+                .gte('starts_at', new Date().toISOString())
+                .order('starts_at', { ascending: true });
+            if (eventFilter !== 'all') eventsQuery = eventsQuery.eq('category', eventFilter);
+            const { data: events, error } = await eventsQuery;
+            if (error) {
+                grid.innerHTML = `<p class="md:col-span-2 text-sm text-rose-700 bg-rose-50 p-5 rounded-2xl">Musobaqalarni yuklab bo‘lmadi: ${escapeEventHtml(error.message)}</p>`;
+                return;
+            }
+
+            loadedEvents = events || [];
+            if (loadedEvents.length === 0) {
+                grid.innerHTML = '<p class="md:col-span-2 text-sm text-slate-500 bg-white p-6 rounded-2xl border border-slate-200">Hozircha rejalashtirilgan musobaqalar yo‘q.</p>';
+                return;
+            }
+
+            const { data: counts, error: countError } = await supabaseClient.rpc('get_event_registration_counts');
+            if (countError) {
+                grid.innerHTML = `<p class="md:col-span-2 text-sm text-rose-700 bg-rose-50 p-5 rounded-2xl">Ro‘yxatdan o‘tganlar sonini yuklab bo‘lmadi: ${escapeEventHtml(countError.message)}</p>`;
+                return;
+            }
+            const countByEvent = new Map((counts || []).map(item => [item.event_id, Number(item.registration_count)]));
+
+            const { data: sessionData, error: sessionError } = await supabaseClient.auth.getSession();
+            if (sessionError) {
+                grid.innerHTML = `<p class="md:col-span-2 text-sm text-rose-700 bg-rose-50 p-5 rounded-2xl">Kirish holatini tekshirib bo‘lmadi: ${escapeEventHtml(sessionError.message)}</p>`;
+                return;
+            }
+            const user = sessionData.session ? sessionData.session.user : null;
+            let myRegistrations = new Set();
+            if (user) {
+                const { data: registrations, error: registrationsError } = await supabaseClient
+                    .from('event_registrations')
+                    .select('event_id')
+                    .eq('user_id', user.id);
+                if (registrationsError) {
+                    grid.innerHTML = `<p class="md:col-span-2 text-sm text-rose-700 bg-rose-50 p-5 rounded-2xl">Ro‘yxatdan o‘tgan musobaqalarni yuklab bo‘lmadi: ${escapeEventHtml(registrationsError.message)}</p>`;
+                    return;
+                }
+                myRegistrations = new Set(registrations.map(item => item.event_id));
+            }
+
+            grid.innerHTML = loadedEvents.map(item => {
+                const isSport = item.category === 'sport';
+                const categoryLabel = isSport ? 'Sport' : 'Fan musobaqasi';
+                const scopeLabel = item.scope === 'school' ? 'Maktablararo' : 'Mahallalararo';
+                const formatLabel = item.format === 'team' ? 'Jamoaviy' : 'Yakka tartibda';
+                const startsAt = new Date(item.starts_at).toLocaleString('uz-UZ', {
+                    dateStyle: 'medium',
+                    timeStyle: 'short'
+                });
+                const registered = myRegistrations.has(item.id);
+                const button = registered
+                    ? `<button onclick="cancelEventRegistration('${escapeEventHtml(item.id)}')" class="bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs px-3.5 py-2 rounded-xl font-semibold">Ro‘yxatdan o‘tgansiz — bekor qilish</button>`
+                    : `<button onclick="openEventRegistration('${escapeEventHtml(item.id)}')" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs px-3.5 py-2 rounded-xl font-semibold">Ishtirok etish</button>`;
+                return `
+                    <article class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-sm">
+                        <div class="flex items-start justify-between gap-3">
+                            <div>
+                                <span class="inline-flex px-2.5 py-1 rounded-full text-[11px] font-bold ${isSport ? 'bg-emerald-50 text-emerald-700' : 'bg-violet-50 text-violet-700'}">${categoryLabel}</span>
+                                <h3 class="font-bold text-slate-900 mt-2">${escapeEventHtml(item.title)}</h3>
+                            </div>
+                            <span class="shrink-0 text-[11px] text-slate-500 bg-slate-100 px-2.5 py-1 rounded-full">${scopeLabel}</span>
+                        </div>
+                        <p class="text-sm text-slate-600 mt-2">${escapeEventHtml(item.discipline)} · ${formatLabel}</p>
+                        <div class="text-xs text-slate-500 mt-3 space-y-1">
+                            <p><i class="fa-regular fa-calendar mr-1.5"></i>${escapeEventHtml(startsAt)}</p>
+                            <p><i class="fa-solid fa-location-dot mr-1.5"></i>${escapeEventHtml(item.location)}</p>
+                            <p><i class="fa-solid fa-users mr-1.5"></i>${countByEvent.get(item.id) || 0} ta ro‘yxatdan o‘tgan</p>
+                        </div>
+                        ${item.description ? `<p class="text-sm text-slate-600 mt-3 whitespace-pre-line">${escapeEventHtml(item.description)}</p>` : ''}
+                        <div class="mt-4">${button}</div>
+                    </article>`;
+            }).join('');
+        }
+
+        function openEventCreateModal() {
+            if (!supabaseClient) {
+                showToast("Supabase xizmati yuklanmadi.", "error");
+                return;
+            }
+            const startsAt = new Date(Date.now() + 24 * 60 * 60 * 1000);
+            startsAt.setHours(16, 0, 0, 0);
+            const localDate = new Date(startsAt.getTime() - startsAt.getTimezoneOffset() * 60000)
+                .toISOString()
+                .slice(0, 16);
+            document.getElementById('event-starts-at').value = localDate;
+            openModal('event-create-modal');
+        }
+
+        async function createEvent(event) {
+            event.preventDefault();
+            if (!supabaseClient) {
+                showToast("Supabase xizmati yuklanmadi.", "error");
+                return;
+            }
+            const { data: sessionData, error: sessionError } = await supabaseClient.auth.getSession();
+            if (sessionError) {
+                showToast(`Kirish holatini tekshirib bo‘lmadi: ${sessionError.message}`, "error");
+                return;
+            }
+            const user = sessionData.session ? sessionData.session.user : null;
+            if (!user) {
+                closeModal('event-create-modal');
+                openEventAuthModal();
+                showToast("Musobaqa yaratish uchun telefonni tasdiqlang.", "error");
+                return;
+            }
+
+            const startsAt = new Date(document.getElementById('event-starts-at').value);
+            if (Number.isNaN(startsAt.getTime()) || startsAt <= new Date()) {
+                showToast("Musobaqa sanasi kelajakdagi vaqt bo‘lishi kerak.", "error");
+                return;
+            }
+            const eventData = {
+                title: document.getElementById('event-title').value.trim(),
+                category: document.getElementById('event-category').value,
+                scope: document.getElementById('event-scope').value,
+                discipline: document.getElementById('event-discipline').value.trim(),
+                format: document.getElementById('event-format').value,
+                starts_at: startsAt.toISOString(),
+                location: document.getElementById('event-location').value.trim(),
+                description: document.getElementById('event-description').value.trim()
+            };
+            const { error } = await supabaseClient.from('events').insert(eventData);
+            if (error) {
+                showToast(`Musobaqa e’lon qilinmadi: ${error.message}`, "error");
+                return;
+            }
+            document.querySelector('#event-create-modal form').reset();
+            closeModal('event-create-modal');
+            showToast("Musobaqa e’lon qilindi.");
+            await renderEvents();
+        }
+
+        async function openEventRegistration(eventId) {
+            activeEventId = eventId;
+            if (!supabaseClient) {
+                showToast("Supabase xizmati yuklanmadi.", "error");
+                return;
+            }
+            const { data: sessionData, error: sessionError } = await supabaseClient.auth.getSession();
+            if (sessionError) {
+                showToast(`Kirish holatini tekshirib bo‘lmadi: ${sessionError.message}`, "error");
+                return;
+            }
+            if (!sessionData.session) {
+                openEventAuthModal(eventId);
+                showToast("Ro‘yxatdan o‘tish uchun telefonni SMS orqali tasdiqlang.");
+                return;
+            }
+
+            const eventData = loadedEvents.find(item => item.id === eventId);
+            if (!eventData) {
+                showToast("Musobaqa topilmadi. Ro‘yxatni yangilang.", "error");
+                return;
+            }
+            document.getElementById('event-register-title').textContent = eventData.title;
+            document.getElementById('event-participant-label').textContent = eventData.format === 'team'
+                ? 'Jamoa nomi'
+                : 'Ism va familiya';
+            document.getElementById('event-participant-name').value =
+                eventData.format === 'individual' && appData.user ? appData.user.name : '';
+            document.getElementById('event-participant-organization').value = appData.user ? appData.user.mahalla : '';
+            document.getElementById('event-register-modal').dataset.eventId = eventId;
+            openModal('event-register-modal');
+        }
+
+        async function registerForEvent(event) {
+            event.preventDefault();
+            if (!supabaseClient) {
+                showToast("Supabase xizmati yuklanmadi.", "error");
+                return;
+            }
+            const { data: sessionData, error: sessionError } = await supabaseClient.auth.getSession();
+            if (sessionError) {
+                showToast(`Kirish holatini tekshirib bo‘lmadi: ${sessionError.message}`, "error");
+                return;
+            }
+            const user = sessionData.session ? sessionData.session.user : null;
+            if (!user) {
+                closeModal('event-register-modal');
+                openEventAuthModal(activeEventId);
+                showToast("Ro‘yxatdan o‘tish uchun telefonni tasdiqlang.", "error");
+                return;
+            }
+            const registration = {
+                event_id: document.getElementById('event-register-modal').dataset.eventId,
+                user_id: user.id,
+                participant_name: document.getElementById('event-participant-name').value.trim(),
+                organization: document.getElementById('event-participant-organization').value.trim()
+            };
+            const { error } = await supabaseClient.from('event_registrations').insert(registration);
+            if (error) {
+                showToast(`Ro‘yxatdan o‘tib bo‘lmadi: ${error.message}`, "error");
+                return;
+            }
+            closeModal('event-register-modal');
+            showToast("Musobaqaga ro‘yxatdan o‘tdingiz.");
+            await renderEvents();
+        }
+
+        async function cancelEventRegistration(eventId) {
+            if (!supabaseClient) return;
+            const { data: sessionData, error: sessionError } = await supabaseClient.auth.getSession();
+            if (sessionError) {
+                showToast(`Kirish holatini tekshirib bo‘lmadi: ${sessionError.message}`, "error");
+                return;
+            }
+            const user = sessionData.session ? sessionData.session.user : null;
+            if (!user) {
+                showToast("Avval telefon raqamni tasdiqlang.", "error");
+                return;
+            }
+            const { error } = await supabaseClient
+                .from('event_registrations')
+                .delete()
+                .eq('event_id', eventId)
+                .eq('user_id', user.id);
+            if (error) {
+                showToast(`Ro‘yxatdan chiqib bo‘lmadi: ${error.message}`, "error");
+                return;
+            }
+            showToast("Ro‘yxatdan o‘tish bekor qilindi.");
+            await renderEvents();
         }
 
         // --- 1. SPORT MAYDONLARI FUNKSIYALARI ---
@@ -883,6 +1566,7 @@
 
             if (book.status === 'pickup_pending') {
                 book.status = 'borrowed';
+                book.borrowCount = (Number(book.borrowCount) || 0) + 1;
                 delete book.transferPin;
                 closeModal('book-handoff-modal');
                 addPoints(10, `"${book.title}" kitobi olindi!`);
@@ -911,7 +1595,8 @@
                 author,
                 owner: `${appData.user.name} (${address})`,
                 status: 'available',
-                borrower: null
+                borrower: null,
+                borrowCount: 0
             });
 
             e.target.reset();
@@ -986,7 +1671,19 @@
 
         function renderBooks() {
             const grid = document.getElementById('books-grid');
-            grid.innerHTML = appData.books.map(book => {
+            renderPopularBooks();
+            const query = document.getElementById('book-search').value.trim().toLocaleLowerCase();
+            const filteredBooks = appData.books.filter(book =>
+                [book.title, book.author, book.owner]
+                    .some(value => String(value || '').toLocaleLowerCase().includes(query))
+            );
+
+            if (filteredBooks.length === 0) {
+                grid.innerHTML = '<p class="sm:col-span-2 text-center text-sm text-slate-500 bg-white p-6 rounded-2xl border border-slate-200">Qidiruv bo‘yicha kitob topilmadi.</p>';
+                return;
+            }
+
+            grid.innerHTML = filteredBooks.map(book => {
                 const isAvailable = book.status === 'available';
                 const isBorrowedByMe = appData.user && book.borrower === appData.user.name;
                 const isHandoffPending = isBorrowedByMe && ['pickup_pending', 'return_pending'].includes(book.status);
@@ -1018,11 +1715,35 @@
                             <span class="text-[11px] font-semibold ${isAvailable ? 'text-emerald-600' : 'text-amber-600'}">
                                 ${bookStatus}
                             </span>
+                            <span class="text-[11px] text-slate-400 ml-2">${Number(book.borrowCount) || 0} marta foydalanilgan</span>
                         </div>
                     </div>
                     <div>${btnHtml}</div>
                 </div>`;
             }).join('');
+        }
+
+        function renderPopularBooks() {
+            const list = document.getElementById('popular-books');
+            const popularBooks = appData.books
+                .filter(book => Number(book.borrowCount) > 0)
+                .sort((a, b) => Number(b.borrowCount) - Number(a.borrowCount))
+                .slice(0, 5);
+
+            if (popularBooks.length === 0) {
+                list.innerHTML = '<p class="sm:col-span-2 lg:col-span-3 text-sm text-slate-500">Hozircha foydalanish statistikasi yo‘q. Kitoblar olingandan so‘ng bu yerda ko‘rinadi.</p>';
+                return;
+            }
+
+            list.innerHTML = popularBooks.map((book, index) => `
+                <div class="flex items-center justify-between gap-3 bg-slate-50 border border-slate-100 rounded-xl p-3">
+                    <div class="min-w-0">
+                        <p class="font-semibold text-sm text-slate-800 truncate">${index + 1}. ${book.title}</p>
+                        <p class="text-xs text-slate-500 truncate">${book.author}</p>
+                    </div>
+                    <span class="shrink-0 text-xs font-semibold text-emerald-700 bg-emerald-50 px-2.5 py-1.5 rounded-lg">${Number(book.borrowCount)} marta</span>
+                </div>
+            `).join('');
         }
 
         function renderRating() {
