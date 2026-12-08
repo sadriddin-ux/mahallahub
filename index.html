@@ -168,7 +168,26 @@
         <main class="max-w-5xl w-full mx-auto p-4 sm:p-6 flex-1 space-y-6">
 
             <!-- ==================== TAB 1: SPORT MAYDONLARI ==================== -->
-            <section id="tab-sports" class="tab-content grid md:grid-cols-12 gap-6">
+            <section id="tab-sports" class="tab-content space-y-5">
+                <div class="bg-white p-4 sm:p-5 rounded-2xl shadow-sm border border-slate-200/80">
+                    <div class="flex items-center justify-between gap-3 mb-4">
+                        <div>
+                            <h2 class="text-base font-bold text-slate-900">Kunni tanlang</h2>
+                            <p class="text-xs text-slate-500 mt-1">Tanlangan kundagi bo‘sh maydon va vaqtlarni ko‘ring.</p>
+                        </div>
+                        <div class="flex gap-2 shrink-0">
+                            <button type="button" id="sport-date-prev" onclick="shiftSportDateRange(-1)" aria-label="Oldingi kunlar" class="w-9 h-9 rounded-xl border border-slate-200 text-slate-600 hover:bg-slate-50 disabled:opacity-40 disabled:cursor-not-allowed">
+                                <i class="fa-solid fa-chevron-left"></i>
+                            </button>
+                            <button type="button" onclick="shiftSportDateRange(1)" aria-label="Keyingi kunlar" class="w-9 h-9 rounded-xl border border-slate-200 text-slate-600 hover:bg-slate-50">
+                                <i class="fa-solid fa-chevron-right"></i>
+                            </button>
+                        </div>
+                    </div>
+                    <div id="sport-date-strip" class="flex gap-2 overflow-x-auto pb-1" role="group" aria-label="Bandlov kunini tanlang"></div>
+                </div>
+
+                <div class="grid md:grid-cols-12 gap-6">
                 <!-- Band qilish formasi -->
                 <div class="md:col-span-5 bg-white p-5 rounded-2xl shadow-sm border border-slate-200/80 h-fit">
                     <div class="flex items-center gap-2 mb-2">
@@ -179,30 +198,23 @@
                     </div>
                     <p class="text-xs text-slate-500 mb-4">Maktab va mahalla sport maydonlarini darsdan so'ng bepul band qiling (+25 ballgacha).</p>
                     
-                    <form onsubmit="bookSport(event)" class="space-y-3.5">
+                    <form id="sport-booking-form" onsubmit="bookSport(event)" class="space-y-3.5">
                         <div>
                             <label class="block text-xs font-semibold text-slate-700 mb-1">Sport maydoni</label>
-                            <select id="sport-place" class="w-full p-2.5 border border-slate-200 rounded-xl text-sm bg-slate-50 focus:bg-white focus:outline-none focus:border-emerald-500">
+                            <select id="sport-place" onchange="renderSportTimes(); renderBookings()" class="w-full p-2.5 border border-slate-200 rounded-xl text-sm bg-slate-50 focus:bg-white focus:outline-none focus:border-emerald-500">
                                 <option value="14-maktab Mini-futbol maydoni">14-maktab Mini-futbol maydoni</option>
                                 <option value="Yopiq Basketbol va Voleybol zali">Yopiq Basketbol va Voleybol zali</option>
                                 <option value="Mahalla Stol tennisi xonasi">Mahalla Stol tennisi xonasi</option>
                                 <option value="Workout (Turnik) maydonchasi">Workout (Turnik) maydonchasi</option>
                             </select>
                         </div>
-                        <div class="grid grid-cols-2 gap-3">
-                            <div>
-                                <label class="block text-xs font-semibold text-slate-700 mb-1">Sana</label>
-                                <input type="date" id="sport-date" required class="w-full p-2.5 border border-slate-200 rounded-xl text-sm bg-slate-50 focus:bg-white focus:outline-none focus:border-emerald-500">
-                            </div>
-                            <div>
-                                <label class="block text-xs font-semibold text-slate-700 mb-1">Vaqt oralig'i</label>
-                                <select id="sport-time" class="w-full p-2.5 border border-slate-200 rounded-xl text-sm bg-slate-50 focus:bg-white focus:outline-none focus:border-emerald-500">
-                                    <option value="15:00 - 16:30">15:00 - 16:30</option>
-                                    <option value="16:30 - 18:00">16:30 - 18:00</option>
-                                    <option value="18:00 - 19:30">18:00 - 19:30</option>
-                                    <option value="19:30 - 21:00">19:30 - 21:00</option>
-                                </select>
-                            </div>
+                        <input type="hidden" id="sport-date">
+                        <div class="rounded-xl bg-emerald-50 border border-emerald-100 px-3 py-2 text-xs text-emerald-800">
+                            Tanlangan kun: <span id="sport-selected-date-label" class="font-bold"></span>
+                        </div>
+                        <div>
+                            <label for="sport-time" class="block text-xs font-semibold text-slate-700 mb-1">Bo‘sh vaqt</label>
+                            <select id="sport-time" required onchange="renderBookings()" class="w-full p-2.5 border border-slate-200 rounded-xl text-sm bg-slate-50 focus:bg-white focus:outline-none focus:border-emerald-500"></select>
                         </div>
                         <div>
                             <label class="block text-xs font-semibold text-slate-700 mb-1">Jamoa nomi yoki ishtirokchilar soni</label>
@@ -212,6 +224,19 @@
                             <label for="sport-phone" class="block text-xs font-semibold text-slate-700 mb-1">Band qiluvchining telefon raqami</label>
                             <input type="tel" id="sport-phone" required autocomplete="tel" inputmode="tel" placeholder="+998 90 123 45 67" class="w-full p-2.5 border border-slate-200 rounded-xl text-sm bg-slate-50 focus:bg-white focus:outline-none focus:border-emerald-500">
                         </div>
+                        <fieldset class="space-y-2 rounded-xl border border-slate-200 p-3">
+                            <legend class="px-1 text-xs font-semibold text-slate-700">Qo‘shimcha yordam so‘rovi</legend>
+                            <label class="flex items-center gap-2 text-sm text-slate-700">
+                                <input type="checkbox" id="sport-needs-opponent" onchange="toggleSportRequest('opponent')" class="rounded border-slate-300 text-emerald-600 focus:ring-emerald-500">
+                                Raqib jamoa kerak
+                            </label>
+                            <textarea id="sport-opponent-note" maxlength="240" rows="2" placeholder="Raqib jamoa uchun izoh (ixtiyoriy)" class="hidden w-full p-2.5 border border-slate-200 rounded-xl text-sm bg-slate-50 focus:bg-white focus:outline-none focus:border-emerald-500"></textarea>
+                            <label class="flex items-center gap-2 text-sm text-slate-700">
+                                <input type="checkbox" id="sport-needs-coach" onchange="toggleSportRequest('coach')" class="rounded border-slate-300 text-emerald-600 focus:ring-emerald-500">
+                                Murabbiy kerak
+                            </label>
+                            <textarea id="sport-coach-note" maxlength="240" rows="2" placeholder="Murabbiy bo‘yicha izoh (ixtiyoriy)" class="hidden w-full p-2.5 border border-slate-200 rounded-xl text-sm bg-slate-50 focus:bg-white focus:outline-none focus:border-emerald-500"></textarea>
+                        </fieldset>
                         <button type="submit" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-semibold py-2.5 rounded-xl text-sm transition shadow-sm">
                             Band qilishni tasdiqlash
                         </button>
@@ -221,12 +246,13 @@
                 <!-- Bandlovlar ro'yxati -->
                 <div class="md:col-span-7 bg-white p-5 rounded-2xl shadow-sm border border-slate-200/80">
                     <div class="flex justify-between items-center mb-4">
-                        <h3 class="font-bold text-slate-900 text-base">Band qilingan vaqtlar jadvali</h3>
-                        <span id="booking-count" class="text-xs bg-slate-100 text-slate-600 px-2.5 py-1 rounded-full font-medium">2 ta faol</span>
+                        <h3 class="font-bold text-slate-900 text-base">Maydonlar jadvali</h3>
+                        <span id="booking-count" class="text-xs bg-emerald-50 text-emerald-700 px-2.5 py-1 rounded-full font-medium">Bo‘sh vaqtlar</span>
                     </div>
                     <div id="booking-list" class="space-y-3">
                         <!-- JS orqali to'ldiriladi -->
                     </div>
+                </div>
                 </div>
             </section>
 
@@ -630,6 +656,7 @@
 
         // Ma'lumotlarni localStorage dan olish
         let appData = JSON.parse(localStorage.getItem('mahallaHubData')) || defaultData;
+        appData.bookings = Array.isArray(appData.bookings) ? appData.bookings : [];
         appData.profiles = Array.isArray(appData.profiles) ? appData.profiles : [];
         appData.userPoints = appData.userPoints && typeof appData.userPoints === 'object' && !Array.isArray(appData.userPoints) ? appData.userPoints : {};
         appData.streaks = appData.streaks && typeof appData.streaks === 'object' && !Array.isArray(appData.streaks) ? appData.streaks : {};
@@ -670,10 +697,18 @@
             renderAll();
         }
 
+        const SPORT_TIME_SLOTS = ['15:00 - 16:30', '16:30 - 18:00', '18:00 - 19:30', '19:30 - 21:00'];
+        const SPORT_WEEKDAYS_SHORT = ['Yak', 'Du', 'Se', 'Chor', 'Pay', 'Ju', 'Sha'];
+        const SPORT_WEEKDAYS = ['Yakshanba', 'Dushanba', 'Seshanba', 'Chorshanba', 'Payshanba', 'Juma', 'Shanba'];
+        const SPORT_MONTHS_SHORT = ['yan', 'fev', 'mar', 'apr', 'may', 'iyn', 'iyl', 'avg', 'sen', 'okt', 'noy', 'dek'];
+        const SPORT_MONTHS = ['yanvar', 'fevral', 'mart', 'aprel', 'may', 'iyun', 'iyul', 'avgust', 'sentabr', 'oktabr', 'noyabr', 'dekabr'];
+        let selectedSportDate = '';
+        let sportDateRangeOffset = 0;
+
         // Sahifa yuklanganda foydalanuvchi kirganligini tekshirish
         window.onload = function() {
-            // Bugungi sanani default qilib qo'yish
-            document.getElementById('sport-date').valueAsDate = new Date();
+            selectedSportDate = getLocalDateKey(new Date());
+            document.getElementById('sport-date').value = selectedSportDate;
 
             const streakResult = appData.user ? recordDailyStreak() : { changed: false, rewarded: false };
             if (appData.user) {
@@ -1272,6 +1307,132 @@
         }
 
         // --- 1. SPORT MAYDONLARI FUNKSIYALARI ---
+        function getSportPlaceOptions() {
+            return Array.from(document.getElementById('sport-place').options)
+                .filter(option => option.value)
+                .map(option => ({ value: option.value, label: option.textContent.trim() }));
+        }
+
+        function getSportTimeOptions() {
+            return SPORT_TIME_SLOTS.slice();
+        }
+
+        function getSportDateAtOffset(days) {
+            const date = new Date();
+            date.setHours(12, 0, 0, 0);
+            date.setDate(date.getDate() + days);
+            return date;
+        }
+
+        function getSportWeekStart(rangeOffset) {
+            const date = getSportDateAtOffset(0);
+            date.setDate(date.getDate() - ((date.getDay() + 6) % 7) + (rangeOffset * 7));
+            return date;
+        }
+
+        function formatSportDate(dateKey, options) {
+            const [year, month, day] = dateKey.split('-').map(Number);
+            const date = new Date(year, month - 1, day, 12);
+            if (options.weekday === 'short') return SPORT_WEEKDAYS_SHORT[date.getDay()];
+            if (options.month === 'short') return SPORT_MONTHS_SHORT[date.getMonth()];
+            return `${SPORT_WEEKDAYS[date.getDay()]}, ${date.getDate()}-${SPORT_MONTHS[date.getMonth()]}`;
+        }
+
+        function renderSportDateStrip() {
+            const strip = document.getElementById('sport-date-strip');
+            const weekStart = getSportWeekStart(sportDateRangeOffset);
+            const dates = Array.from({ length: 7 }, (_, index) => {
+                const date = new Date(weekStart);
+                date.setDate(weekStart.getDate() + index);
+                return { date, key: getLocalDateKey(date) };
+            });
+            const todayKey = getLocalDateKey(new Date());
+
+            strip.innerHTML = dates.map(({ date, key }) => {
+                const selected = key === selectedSportDate;
+                const past = key < todayKey;
+                const dayLabel = key === todayKey
+                    ? 'Bugun'
+                    : formatSportDate(key, { weekday: 'short' });
+                const activeClass = selected
+                    ? 'border-emerald-600 bg-emerald-600 text-white shadow-sm'
+                    : 'border-slate-200 bg-white text-slate-600 hover:border-emerald-300 hover:bg-emerald-50';
+                return `
+                    <button type="button" onclick="selectSportDate('${key}')" aria-pressed="${selected}" ${past ? 'disabled' : ''}
+                        class="flex min-w-[72px] flex-col items-center rounded-xl border px-3 py-2 transition disabled:cursor-not-allowed disabled:opacity-40 ${activeClass}">
+                        <span class="text-[11px] font-semibold">${dayLabel}</span>
+                        <span class="mt-1 text-lg font-bold leading-none">${date.getDate()}</span>
+                        <span class="mt-1 text-[10px]">${formatSportDate(key, { month: 'short' })}</span>
+                    </button>`;
+            }).join('');
+
+            document.getElementById('sport-date-prev').disabled = sportDateRangeOffset === 0;
+        }
+
+        function selectSportDate(dateKey) {
+            if (dateKey < getLocalDateKey(new Date())) return;
+            selectedSportDate = dateKey;
+            document.getElementById('sport-date').value = dateKey;
+            renderAll();
+        }
+
+        function shiftSportDateRange(direction) {
+            if (direction !== -1 && direction !== 1) return;
+            sportDateRangeOffset = Math.max(0, sportDateRangeOffset + direction);
+            const weekStart = getLocalDateKey(getSportWeekStart(sportDateRangeOffset));
+            const todayKey = getLocalDateKey(new Date());
+            selectedSportDate = weekStart < todayKey ? todayKey : weekStart;
+            document.getElementById('sport-date').value = selectedSportDate;
+            renderAll();
+        }
+
+        function renderSportTimes() {
+            const place = document.getElementById('sport-place').value;
+            const timeSelect = document.getElementById('sport-time');
+            const previousTime = timeSelect.value;
+            const bookedTimes = new Set(appData.bookings
+                .filter(booking => booking.place === place && booking.date === selectedSportDate)
+                .map(booking => booking.time));
+            const availableTimes = getSportTimeOptions().filter(time => !bookedTimes.has(time));
+
+            timeSelect.innerHTML = availableTimes.length
+                ? availableTimes.map(time => `<option value="${time}">${time}</option>`).join('')
+                : '<option value="">Bu kunda bo‘sh vaqt yo‘q</option>';
+            timeSelect.disabled = availableTimes.length === 0;
+            timeSelect.value = availableTimes.includes(previousTime) ? previousTime : (availableTimes[0] || '');
+
+            const dateLabel = document.getElementById('sport-selected-date-label');
+            dateLabel.textContent = selectedSportDate
+                ? formatSportDate(selectedSportDate, { weekday: 'long', day: 'numeric', month: 'long' })
+                : 'Kun tanlanmagan';
+        }
+
+        function selectSportSlot(place, time) {
+            const placeSelect = document.getElementById('sport-place');
+            if (!getSportPlaceOptions().some(option => option.value === place)) return;
+            placeSelect.value = place;
+            renderSportTimes();
+            const timeSelect = document.getElementById('sport-time');
+            if (!Array.from(timeSelect.options).some(option => option.value === time)) {
+                showToast("Bu vaqt band. Boshqa bo‘sh vaqtni tanlang.", "error");
+                return;
+            }
+            timeSelect.value = time;
+            renderBookings();
+        }
+
+        function toggleSportRequest(type) {
+            const requestFields = {
+                opponent: ['sport-needs-opponent', 'sport-opponent-note'],
+                coach: ['sport-needs-coach', 'sport-coach-note']
+            };
+            const fields = requestFields[type];
+            if (!fields) return;
+            const [checkboxId, noteId] = fields;
+            const checked = document.getElementById(checkboxId).checked;
+            document.getElementById(noteId).classList.toggle('hidden', !checked);
+        }
+
         function bookSport(e) {
             e.preventDefault();
             if (!appData.user) {
@@ -1284,9 +1445,24 @@
                 showToast("Mavjud sport maydonlaridan birini tanlang.", "error");
                 return;
             }
-            const date = document.getElementById('sport-date').value;
-            const time = document.getElementById('sport-time').value;
+            const date = selectedSportDate;
+            const dateInput = document.getElementById('sport-date');
+            const timeSelect = document.getElementById('sport-time');
+            const time = timeSelect.value;
+            if (!date || date !== dateInput.value || date < getLocalDateKey(new Date())) {
+                showToast("Tadbir sanasini qaytadan tanlang.", "error");
+                return;
+            }
+            if (!Array.from(timeSelect.options).some(option => option.value === time)) {
+                showToast("Tanlangan maydon uchun bo‘sh vaqtni tanlang.", "error");
+                return;
+            }
             const team = document.getElementById('sport-team').value.trim();
+            if (!team) {
+                showToast("Jamoa nomi yoki ishtirokchilar sonini kiriting.", "error");
+                document.getElementById('sport-team').focus();
+                return;
+            }
             const phoneInput = document.getElementById('sport-phone');
             const phone = formatUzbekPhone(phoneInput.value);
             if (!phone) {
@@ -1295,26 +1471,48 @@
                 return;
             }
 
-            // Bir xil vaqt va joy bandligini tekshirish
             const exists = appData.bookings.some(b => b.place === place && b.date === date && b.time === time);
             if (exists) {
                 showToast("Kechirasiz, bu maydon tanlangan vaqtda band!", "error");
+                renderAll();
                 return;
             }
 
+            const needsOpponent = document.getElementById('sport-needs-opponent').checked;
+            const needsCoach = document.getElementById('sport-needs-coach').checked;
             appData.bookings.unshift({
                 id: Date.now(),
                 place, date, time, team, phone,
-                owner: appData.user.name
+                owner: appData.user.name,
+                ownerKey: getUserKey(appData.user),
+                needsOpponent,
+                opponentNote: needsOpponent ? document.getElementById('sport-opponent-note').value.trim() : '',
+                needsCoach,
+                coachNote: needsCoach ? document.getElementById('sport-coach-note').value.trim() : ''
             });
 
             document.getElementById('sport-team').value = '';
             phoneInput.value = phone;
+            document.getElementById('sport-needs-opponent').checked = false;
+            document.getElementById('sport-needs-coach').checked = false;
+            document.getElementById('sport-opponent-note').value = '';
+            document.getElementById('sport-coach-note').value = '';
+            toggleSportRequest('opponent');
+            toggleSportRequest('coach');
             addPoints(20, "Sport maydoni band qilindi!");
         }
 
         function cancelBooking(id) {
-            appData.bookings = appData.bookings.filter(b => b.id !== id);
+            const booking = appData.bookings.find(item => String(item.id) === String(id));
+            const isMine = booking && appData.user && (
+                (booking.ownerKey && booking.ownerKey === getUserKey(appData.user)) ||
+                (!booking.ownerKey && booking.owner === appData.user.name)
+            );
+            if (!isMine) {
+                showToast("Faqat o‘zingizning bandlovingizni bekor qilishingiz mumkin.", "error");
+                return;
+            }
+            appData.bookings = appData.bookings.filter(b => String(b.id) !== String(id));
             saveData();
             showToast("Bandlov bekor qilindi.");
         }
@@ -1628,6 +1826,8 @@
 
         // --- EKRANGA CHIZISH (RENDER) FUNKSIYALARI ---
         function renderAll() {
+            renderSportDateStrip();
+            renderSportTimes();
             renderBookings();
             renderCircles();
             renderBooks();
@@ -1637,33 +1837,69 @@
 
         function renderBookings() {
             const list = document.getElementById('booking-list');
-            document.getElementById('booking-count').textContent = `${appData.bookings.length} ta faol`;
+            const bookings = appData.bookings.filter(booking => booking.date === selectedSportDate);
+            const places = getSportPlaceOptions();
+            const times = getSportTimeOptions();
+            const freeSlotCount = places.reduce((count, place) => {
+                return count + times.filter(time => !bookings.some(booking =>
+                    booking.place === place.value && booking.time === time
+                )).length;
+            }, 0);
+            document.getElementById('booking-count').textContent = `${freeSlotCount} ta bo‘sh vaqt`;
 
-            if (appData.bookings.length === 0) {
-                list.innerHTML = `<p class="text-sm text-slate-400 text-center py-6">Hozircha bandlovlar yo'q.</p>`;
-                return;
-            }
+            list.innerHTML = places.map(place => {
+                const placeBookings = bookings.filter(booking => booking.place === place.value);
+                const placeFreeCount = times.filter(time => !placeBookings.some(booking => booking.time === time)).length;
+                const slots = times.map(time => {
+                    const booking = placeBookings.find(item => item.time === time);
+                    if (booking) {
+                        const isMine = appData.user && (
+                            (booking.ownerKey && booking.ownerKey === getUserKey(appData.user)) ||
+                            (!booking.ownerKey && booking.owner === appData.user.name)
+                        );
+                        const requests = [
+                            booking.needsOpponent ? '<span class="rounded-full bg-amber-50 px-2 py-1 text-amber-800">Raqib jamoa kerak</span>' : '',
+                            booking.needsCoach ? '<span class="rounded-full bg-sky-50 px-2 py-1 text-sky-800">Murabbiy kerak</span>' : ''
+                        ].filter(Boolean).join('');
+                        return `
+                            <div class="min-h-[74px] rounded-xl border border-slate-200 bg-slate-50 p-2.5">
+                                <div class="flex items-center justify-between gap-1">
+                                    <span class="text-[11px] font-bold text-slate-500">${time}</span>
+                                    <span class="rounded-full bg-slate-200 px-2 py-0.5 text-[10px] font-bold text-slate-600">Band</span>
+                                </div>
+                                ${requests ? `<div class="mt-2 flex flex-wrap gap-1 text-[10px] font-semibold">${requests}</div>` : ''}
+                                ${isMine ? `
+                                    <div class="mt-2">
+                                        <p class="truncate text-[11px] text-slate-600">${escapeEventHtml(booking.team || '')}</p>
+                                        <button type="button" onclick="cancelBooking('${escapeEventHtml(String(booking.id))}')" class="mt-1 text-[11px] font-semibold text-rose-600 hover:text-rose-700">Bekor qilish</button>
+                                    </div>` : ''}
+                            </div>`;
+                    }
 
-            list.innerHTML = appData.bookings.map(b => {
-                const isMine = appData.user && b.owner === appData.user.name;
+                    const selected = document.getElementById('sport-place').value === place.value
+                        && document.getElementById('sport-time').value === time;
+                    return `
+                        <button type="button" data-place="${escapeEventHtml(place.value)}" data-time="${escapeEventHtml(time)}"
+                            onclick="selectSportSlot(this.dataset.place, this.dataset.time)" aria-label="${escapeEventHtml(place.label)}, ${time}, bo‘sh"
+                            class="min-h-[74px] rounded-xl border p-2.5 text-left transition ${
+                                selected ? 'border-emerald-500 bg-emerald-50 ring-2 ring-emerald-100' : 'border-emerald-100 bg-emerald-50/50 hover:border-emerald-300 hover:bg-emerald-50'
+                            }">
+                            <span class="flex items-center justify-between gap-1">
+                                <span class="text-[11px] font-bold text-slate-700">${time}</span>
+                                <span class="rounded-full bg-emerald-100 px-2 py-0.5 text-[10px] font-bold text-emerald-700">Bo‘sh</span>
+                            </span>
+                            <span class="mt-2 block text-[11px] font-semibold text-emerald-700">Tanlash</span>
+                        </button>`;
+                }).join('');
+
                 return `
-                <div class="p-3.5 bg-slate-50 rounded-xl border border-slate-200/70 flex flex-col sm:flex-row sm:justify-between sm:items-center gap-2">
-                    <div>
-                        <div class="flex items-center gap-2">
-                            <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
-                            <p class="font-bold text-sm text-slate-800">${b.place}</p>
+                    <article class="rounded-2xl border border-slate-200 p-3.5">
+                        <div class="mb-3 flex items-start justify-between gap-3">
+                            <h4 class="text-sm font-bold text-slate-800">${escapeEventHtml(place.label)}</h4>
+                            <span class="shrink-0 rounded-full bg-slate-100 px-2.5 py-1 text-[10px] font-semibold text-slate-600">${placeFreeCount}/${times.length} bo‘sh</span>
                         </div>
-                        <p class="text-xs text-slate-500 mt-1">
-                            <i class="fa-regular fa-calendar mr-1"></i> ${b.date} | 
-                            <i class="fa-regular fa-clock ml-1 mr-1"></i> ${b.time}
-                        </p>
-                        <p class="text-xs text-slate-600 mt-0.5">Jamoa: <span class="font-medium">${b.team}</span> (${b.owner})</p>
-                    </div>
-                    <div class="flex items-center gap-2 self-end sm:self-center">
-                        <span class="bg-emerald-100 text-emerald-800 text-xs px-2.5 py-1 rounded-full font-semibold">Band</span>
-                        ${isMine ? `<button onclick="cancelBooking(${b.id})" class="text-xs text-rose-600 hover:bg-rose-50 px-2.5 py-1 rounded-lg border border-rose-200 transition">Bekor qilish</button>` : ''}
-                    </div>
-                </div>`;
+                        <div class="grid grid-cols-2 gap-2 sm:grid-cols-4">${slots}</div>
+                    </article>`;
             }).join('');
         }
 
