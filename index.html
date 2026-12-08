@@ -43,7 +43,7 @@
             <form onsubmit="handleAuth(event)" class="space-y-4">
                 <div>
                     <label class="block text-xs font-bold uppercase text-slate-600 mb-1">Ism va familiyangiz</label>
-                    <input type="text" id="auth-name" required placeholder="Masalan: Sardor Alimov" class="w-full px-3.5 py-2.5 border border-slate-200 rounded-xl text-sm bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                    <input type="text" id="auth-name" required autocomplete="name" placeholder="Masalan: Sardor Alimov" class="w-full px-3.5 py-2.5 border border-slate-200 rounded-xl text-sm bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500">
                 </div>
 
                 <div id="register-fields" class="hidden space-y-4">
@@ -61,7 +61,7 @@
 
                 <div>
                     <label class="block text-xs font-bold uppercase text-slate-600 mb-1">Telefon raqam</label>
-                    <input type="tel" id="auth-phone" required placeholder="+998 90 123 45 67" class="w-full px-3.5 py-2.5 border border-slate-200 rounded-xl text-sm bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                    <input type="tel" id="auth-phone" required autocomplete="tel" placeholder="+998 90 123 45 67" class="w-full px-3.5 py-2.5 border border-slate-200 rounded-xl text-sm bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500">
                 </div>
 
                 <div>
@@ -252,6 +252,34 @@
     </div>
 
     <!-- ================= MODALLAR (YANGI TO'GARAK VA KITOB QO'SHISH) ================= -->
+
+    <!-- To'garakka yozilish va bilim darajasini aniqlash -->
+    <div id="circle-join-modal" class="fixed inset-0 bg-slate-900/50 backdrop-blur-xs hidden items-center justify-center p-4 z-50">
+        <div class="bg-white w-full max-w-lg max-h-[90vh] overflow-y-auto rounded-2xl p-6 shadow-xl">
+            <div class="flex justify-between items-center mb-2">
+                <h3 id="circle-join-title" class="font-bold text-lg text-slate-900">To'garakka yozilish</h3>
+                <button type="button" onclick="closeModal('circle-join-modal')" class="text-slate-400 hover:text-slate-600" aria-label="Yopish"><i class="fa-solid fa-xmark text-lg"></i></button>
+            </div>
+            <p id="circle-join-description" class="text-sm text-slate-500 mb-4"></p>
+            <form onsubmit="submitCircleJoin(event)" class="space-y-4">
+                <div>
+                    <label for="circle-join-name" class="block text-xs font-semibold text-slate-700 mb-1">Ism va familiya</label>
+                    <input type="text" id="circle-join-name" required autocomplete="name" pattern=".*\s+.*" title="Ism va familiyangizni kiriting" placeholder="Masalan: Sardor Alimov" class="w-full p-2.5 border border-slate-200 rounded-xl text-sm bg-slate-50 focus:bg-white focus:outline-none focus:border-emerald-500">
+                </div>
+                <div>
+                    <label for="circle-join-phone" class="block text-xs font-semibold text-slate-700 mb-1">Telefon raqam</label>
+                    <input type="tel" id="circle-join-phone" required autocomplete="tel" placeholder="+998 90 123 45 67" class="w-full p-2.5 border border-slate-200 rounded-xl text-sm bg-slate-50 focus:bg-white focus:outline-none focus:border-emerald-500">
+                </div>
+                <fieldset id="circle-assessment" class="space-y-3">
+                    <legend class="text-sm font-bold text-slate-800 mb-2">Yo'nalish bo'yicha qisqa bilim sinovi</legend>
+                </fieldset>
+                <div class="flex gap-2">
+                    <button type="button" onclick="closeModal('circle-join-modal')" class="flex-1 py-2.5 rounded-xl border border-slate-200 text-sm font-semibold text-slate-600 hover:bg-slate-50">Bekor qilish</button>
+                    <button type="submit" class="flex-1 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-bold">Yozilish va natijani ko'rish</button>
+                </div>
+            </form>
+        </div>
+    </div>
     
     <!-- Yangi To'garak Modal -->
     <div id="circle-modal" class="fixed inset-0 bg-slate-900/50 backdrop-blur-xs hidden items-center justify-center p-4 z-50">
@@ -429,15 +457,20 @@
             e.preventDefault();
             const name = document.getElementById('auth-name').value.trim();
             const mahalla = document.getElementById('auth-mahalla').value;
-            loginUser(name, mahalla);
+            const phone = document.getElementById('auth-phone').value.trim();
+            if (authMode === 'register' && name.split(/\s+/).length < 2) {
+                showToast("Ro'yxatdan o'tish uchun ism va familiyangizni kiriting.", "error");
+                return;
+            }
+            loginUser(name, mahalla, phone);
         }
 
         function demoLogin() {
-            loginUser("Azizbek Qodirov", "Navbahor MFY");
+            loginUser("Azizbek Qodirov", "Navbahor MFY", "");
         }
 
-        function loginUser(name, mahalla) {
-            appData.user = { name: name, mahalla: mahalla, points: 0 };
+        function loginUser(name, mahalla, phone) {
+            appData.user = { name: name, mahalla: mahalla, phone: phone, points: 0 };
             saveData();
             showApp();
             showToast(`Xush kelibsiz, ${name}!`);
@@ -517,19 +550,113 @@
         }
 
         // --- 2. TO'GARAKLAR FUNKSIYALARI ---
+        const circleAssessments = {
+            it: [
+                { question: "HTML sahifasidagi eng asosiy sarlavha qaysi teg bilan yoziladi?", options: ["<h1>", "<p>", "<img>"], answer: 0 },
+                { question: "CSS'da matn rangini qaysi xususiyat o'zgartiradi?", options: ["font-size", "color", "background"], answer: 1 },
+                { question: "JavaScript'da o'zgarmas qiymat odatda qaysi kalit so'z bilan e'lon qilinadi?", options: ["const", "style", "select"], answer: 0 }
+            ],
+            languages: [
+                { question: "\"I ___ a student\" gapida qaysi so'z to'g'ri?", options: ["am", "is", "are"], answer: 0 },
+                { question: "\"Children\" so'zining birlik shakli qaysi?", options: ["child", "childs", "childes"], answer: 0 },
+                { question: "\"Kutubxona\" so'zining inglizcha tarjimasi qaysi?", options: ["Library", "Laboratory", "Bookshop"], answer: 0 }
+            ],
+            sports: [
+                { question: "Shaxmatda shoh bir yurishda qanday harakat qiladi?", options: ["Istalgan tomonga bir katak", "Faqat diagonal bo'ylab", "Istalgancha katak"], answer: 0 },
+                { question: "Futbol jamoasi maydonda odatda nechta o'yinchi bilan o'ynaydi?", options: ["11", "7", "9"], answer: 0 },
+                { question: "Basketbolda to'pni yerga urib olib yurish nima deyiladi?", options: ["Dribling", "Ofsayd", "Servis"], answer: 0 }
+            ],
+            arts: [
+                { question: "Rangtasvirda qizil va sariq rang aralashsa, odatda qaysi rang hosil bo'ladi?", options: ["Yashil", "To'q sariq", "Binafsha"], answer: 1 },
+                { question: "Rasm chizishni boshlashdan oldin kompozitsiyani yengil belgilash uchun nima ishlatiladi?", options: ["Qalam eskizi", "Lak", "O'chirg'ichning qattiq tomoni"], answer: 0 },
+                { question: "Qo'l mehnati buyumini tayyorlashda eng muhim xavfsiz odat qaysi?", options: ["Asboblarni ehtiyotkor ishlatish", "Asboblarni yugurib olib kelish", "Ish joyini qorong'i qilish"], answer: 0 }
+            ]
+        };
+
+        let activeCircleJoinId = null;
+
+        function getCircleAssessment(category) {
+            const value = category.toLowerCase();
+            if (value.includes('it') || value.includes('dasturlash')) return circleAssessments.it;
+            if (value.includes('til')) return circleAssessments.languages;
+            if (value.includes('sport') || value.includes('shaxmat')) return circleAssessments.sports;
+            if (value.includes("san'at") || value.includes('hunarmand')) return circleAssessments.arts;
+            return [
+                { question: "Yangi ko'nikma o'rganishda qaysi yo'l eng to'g'ri?", options: ["Bosqichma-bosqich mashq qilish", "Faqat natijani yodlash", "Xatolarni e'tiborsiz qoldirish"], answer: 0 },
+                { question: "Amaliy mashg'ulotda xavfsizlik qoidalari nima uchun kerak?", options: ["Jarohat va xatarning oldini olish uchun", "Faqat vaqtni tejash uchun", "Kerak emas"], answer: 0 },
+                { question: "Tushunmagan mavzuni o'rganishda nima qilish foydali?", options: ["Savol berib, qayta mashq qilish", "Vazifani tashlab qo'yish", "Boshqalarning ishini ko'chirish"], answer: 0 }
+            ];
+        }
+
+        function openCircleJoin(id) {
+            const circle = appData.circles.find(item => item.id === id);
+            if (!circle || !appData.user) return;
+
+            activeCircleJoinId = id;
+            document.getElementById('circle-join-title').textContent = `Yozilish: ${circle.title}`;
+            document.getElementById('circle-join-description').textContent = `Yo'nalish: ${circle.category}. Qisqa sinov natijasi boshlang'ich darajani aniqlashga yordam beradi.`;
+            document.getElementById('circle-join-name').value = appData.user.name || '';
+            document.getElementById('circle-join-phone').value = appData.user.phone || '';
+            document.getElementById('circle-assessment').innerHTML = `<legend class="text-sm font-bold text-slate-800 mb-2">Yo'nalish bo'yicha qisqa bilim sinovi</legend>` +
+                getCircleAssessment(circle.category).map((item, index) => `
+                    <fieldset class="rounded-xl border border-slate-200 p-3">
+                        <legend class="px-1 text-xs font-semibold text-slate-700">${index + 1}. ${item.question}</legend>
+                        <div class="space-y-2 mt-1">
+                            ${item.options.map((option, optionIndex) => `
+                                <label class="flex items-center gap-2 text-xs text-slate-600">
+                                    <input type="radio" name="circle-answer-${index}" value="${optionIndex}" required class="accent-emerald-600">
+                                    <span>${option}</span>
+                                </label>
+                            `).join('')}
+                        </div>
+                    </fieldset>
+                `).join('');
+            document.getElementById('circle-join-modal').dataset.assessment = JSON.stringify(getCircleAssessment(circle.category));
+            openModal('circle-join-modal');
+        }
+
+        function submitCircleJoin(e) {
+            e.preventDefault();
+            const circle = appData.circles.find(item => item.id === activeCircleJoinId);
+            if (!circle) {
+                showToast("To'garak topilmadi. Qaytadan urinib ko'ring.", "error");
+                closeModal('circle-join-modal');
+                return;
+            }
+
+            const name = document.getElementById('circle-join-name').value.trim();
+            const phone = document.getElementById('circle-join-phone').value.trim();
+            if (name.split(/\s+/).length < 2) {
+                showToast("Ism va familiyangizni to'liq kiriting.", "error");
+                return;
+            }
+
+            const questions = JSON.parse(document.getElementById('circle-join-modal').dataset.assessment);
+            const score = questions.reduce((total, question, index) => {
+                const answer = document.querySelector(`input[name="circle-answer-${index}"]:checked`);
+                return total + (answer && Number(answer.value) === question.answer ? 1 : 0);
+            }, 0);
+            const level = score === questions.length ? "Yuqori" : score >= 2 ? "O'rta" : "Boshlang'ich";
+            circle.applications = Array.isArray(circle.applications) ? circle.applications : [];
+            circle.applications.push({ name, phone, level, score, assessedAt: new Date().toISOString() });
+            circle.joined = true;
+            circle.members = (Number(circle.members) || 0) + 1;
+            appData.user.name = name;
+            appData.user.phone = phone;
+            saveData();
+            closeModal('circle-join-modal');
+            addPoints(15, `"${circle.title}" to'garagiga yozildingiz. Darajangiz: ${level} (${score}/${questions.length})`);
+        }
+
         function toggleJoinCircle(id) {
             const circle = appData.circles.find(c => c.id === id);
             if (!circle) return;
 
             if (circle.joined) {
                 circle.joined = false;
-                circle.members -= 1;
+                circle.members = Math.max(0, (Number(circle.members) || 0) - 1);
                 saveData();
                 showToast("To'garakdan chiqdingiz.");
-            } else {
-                circle.joined = true;
-                circle.members += 1;
-                addPoints(15, `"${circle.title}" to'garagiga qo'shildingiz!`);
             }
         }
 
@@ -726,7 +853,7 @@
                         <p class="text-xs text-slate-500 mt-1"><i class="fa-solid fa-user-tie mr-1.5 text-slate-400"></i>Mentor: ${c.mentor}</p>
                         <p class="text-xs text-slate-500 mt-1"><i class="fa-regular fa-clock mr-1.5 text-slate-400"></i>${c.schedule}</p>
                     </div>
-                    <button onclick="toggleJoinCircle(${c.id})" class="w-full py-2 rounded-xl text-xs font-semibold transition ${
+                    <button onclick="${c.joined ? `toggleJoinCircle(${c.id})` : `openCircleJoin(${c.id})`}" class="w-full py-2 rounded-xl text-xs font-semibold transition ${
                         c.joined 
                         ? 'bg-emerald-100 text-emerald-800 border border-emerald-200' 
                         : 'bg-slate-900 hover:bg-slate-800 text-white'
